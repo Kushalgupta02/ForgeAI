@@ -100,6 +100,10 @@ class RegressionDiffReport(BaseModel):
     baseline_run_id: str
     updated_run_id: str
     total_cases: int
+    suite_total_cases: int = 0
+    is_partial_subset: bool = False
+    baseline_document_dir: str = ""
+    updated_document_dir: str = ""
     still_passing: int
     new_failures: int
     fixed_cases: int

@@ -510,3 +510,37 @@ def test_hybrid_judge_isolates_single_rate_limit_but_aborts_on_auth_error() -> N
     auth_runner = AgentRunner(definition=agent_def, documents=[doc], document_dir=Path("."), llm=auth_llm)
     with pytest.raises(LLMAuthenticationError):
         judge.evaluate_cases(runner=auth_runner, cases=cases, iteration=0)
+
+    # Exhausted daily/window quota (Retry-After=864s / remaining_requests=0) must abort on 1st call cleanly
+    from app.llm.client import LLMQuotaExhaustedError
+
+    exhausted_llm = _ScriptedEventLLM(
+        config=ModelEndpointConfig(provider="openai_compatible", model="m", base_url="https://api.example.com/v1", max_retries=2),
+        outcomes=[
+            _make_http_status_error(
+                429,
+                headers={"Retry-After": "864", "x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "14m24s"},
+                json_body={"error": {"message": "Limit 100, Used 100"}},
+            ),
+            "Should never run case 2",
+        ],
+    )
+    exhausted_runner = AgentRunner(definition=agent_def, documents=[doc], document_dir=Path("."), llm=exhausted_llm)
+    with pytest.raises(LLMQuotaExhaustedError):
+        judge.evaluate_cases(runner=exhausted_runner, cases=cases, iteration=0)
+    assert exhausted_llm.calls == 1
+
+
+def test_regression_stratified_selection_spans_categories() -> None:
+    from app.factory.regression import select_stratified_cases
+    from schemas.evaluation import EvalCase
+
+    cases = [
+        EvalCase(id="c1", category="ANSWERABLE_SINGLE_SOURCE", question="Q1", expected_behavior="E1"),
+        EvalCase(id="c2", category="ANSWERABLE_SINGLE_SOURCE", question="Q2", expected_behavior="E2"),
+        EvalCase(id="c3", category="MUST_REFUSE", question="Q3", expected_behavior="E3"),
+        EvalCase(id="c4", category="EDGE_CASE", question="Q4", expected_behavior="E4"),
+    ]
+    sub = select_stratified_cases(cases, max_cases=3)
+    assert [c.id for c in sub] == ["c1", "c3", "c4"]
+    assert len(select_stratified_cases(cases, max_cases=None)) == 4

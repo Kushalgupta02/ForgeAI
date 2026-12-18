@@ -48,10 +48,19 @@ def test_streamlit_ui_renders_all_modes_without_exceptions() -> None:
         assert not at.exception
         assert len(at.metric) >= 7
 
-    # Switch sidebar radio to Regression Mode
+    # Switch sidebar radio to Regression Mode and verify default doc path updates per baseline
     at.sidebar.radio[0].set_value("Regression Mode").run()
     assert not at.exception
     assert any("Regression Mode" in h.value for h in at.header)
+    hr_path_vals = [ti.value for ti in at.text_input if "Updated Documents" in ti.label]
+    assert hr_path_vals and "demo_hr" in hr_path_vals[0]
+
+    proc_opts = [o for o in at.selectbox[0].options if "demo_procurement" in str(o)]
+    if proc_opts:
+        at.selectbox[0].set_value(proc_opts[0]).run()
+        assert not at.exception
+        proc_path_vals = [ti.value for ti in at.text_input if "Updated Documents" in ti.label]
+        assert proc_path_vals and "demo_procurement" in proc_path_vals[0]
 
 
 def test_runtime_override_does_not_mutate_env() -> None:

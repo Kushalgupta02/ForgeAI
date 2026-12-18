@@ -221,7 +221,7 @@ ForgeAI is a single-service **Streamlit** application (`app.py`) executing all i
 
 ### Live Demo
 - **Repository**: [github.com/Kushalgupta02/ForgeAI](https://github.com/Kushalgupta02/ForgeAI)
-- **Live URL**: *Configuring Streamlit Community Cloud deployment (set `FORGEAI_API_KEY` in Streamlit Secrets).*
+- **Live URL**: [forgeai-2114.streamlit.app](https://forgeai-2114.streamlit.app)
 
 ---
 
@@ -229,6 +229,7 @@ ForgeAI is a single-service **Streamlit** application (`app.py`) executing all i
 
 - Small open-weight models (`qwen2.5:3b`) occasionally struggle with multi-step arithmetic chaining across tools or subtle negative constraints on out-of-scope domain-adjacent queries.
 - Default `tfidf_svd` + BM25+ hybrid retrieval requires no external embedding model downloads and handles exact SKUs/clauses reliably, while dense neural embeddings (`ollama` / `openai_compatible`) improve broad synonym recall when configured.
+- Groq free-tier inference enforces strict organization-wide daily limits on `openai/gpt-oss-20b` (`100` RPD and `8,000` TPM shared across API keys in the same Groq organization); full 20-case factory or regression runs require sufficient daily RPD quota (or local Ollama with no request cap), whereas Demo Explorer runs offline from committed artifacts and Regression Mode offers a free-tier-friendly `Quick Stratified Audit (6 cases)` option.
 - Cloud free-tier filesystems are ephemeral; live UI runs are session/container-scoped unless downloaded (`agent_definition.yaml`, `final_report.md`).
 
 ---

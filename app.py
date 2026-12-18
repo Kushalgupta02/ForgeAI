@@ -13,6 +13,7 @@ import streamlit as st
 from app.config import ForgeSettings
 from app.factory.orchestrator import FactoryOrchestrator, IntakeContext
 from app.factory.regression import run_regression_check
+from app.llm.client import LLMQuotaExhaustedError
 from app.observability.logger import generate_run_id
 from app.reporting.report_generator import render_report_markdown
 from app.runner.agent_runner import AgentRunner
@@ -362,6 +363,31 @@ def _render_results_dashboard(bundle: dict[str, Any], settings: ForgeSettings) -
                 )
 
 
+def _resolve_doc_dir(raw_path: str | Path, project_root: Path) -> Path:
+    p = Path(raw_path)
+    if p.exists() or p.is_absolute():
+        return p
+    candidate = project_root / p
+    return candidate if candidate.exists() else p
+
+
+def _default_regression_docs_dir(base_dir: Path, settings: ForgeSettings) -> Path:
+    """Derive a matching updated-docs folder for the chosen baseline run."""
+    doc_dir_path = settings.project_root / "demos" / "demo_hr" / "docs"
+    yaml_path = base_dir / "agent_definition.yaml"
+    if yaml_path.exists():
+        try:
+            agent_def = AgentDefinition.from_yaml(yaml_path)
+            raw_doc_dir = agent_def.metadata.document_dir
+            if raw_doc_dir:
+                resolved = _resolve_doc_dir(raw_doc_dir, settings.project_root)
+                v2_candidate = resolved.parent / f"{resolved.name}_v2"
+                doc_dir_path = v2_candidate if v2_candidate.is_dir() else resolved
+        except Exception:
+            pass
+    return doc_dir_path
+
+
 def main() -> None:
     base_settings = ForgeSettings.from_env()
     is_cloud_env = bool(
@@ -443,26 +469,88 @@ def main() -> None:
         st.header("Regression Mode — Document Revision Impact Audit")
         st.write("Compare an existing baseline agent + eval suite against updated source documents.")
         art_root = settings.artifacts_root
-        baselines = [p for p in sorted(art_root.iterdir()) if p.is_dir() and (p / "eval_suite.json").exists()]
+        baselines: list[Path] = []
+        if art_root.exists():
+            baselines = [p for p in sorted(art_root.iterdir()) if p.is_dir() and (p / "eval_suite.json").exists()]
+            runs_dir = art_root / "runs"
+            if runs_dir.exists():
+                baselines.extend(
+                    p for p in sorted(runs_dir.iterdir()) if p.is_dir() and (p / "eval_suite.json").exists()
+                )
         if not baselines:
             st.info("Run at least one Factory Run first so a baseline `eval_suite.json` exists.")
             return
-        base_dir = st.selectbox("Baseline Run", options=baselines, format_func=lambda p: p.name)
-        upd_dir = st.text_input("Updated Documents Folder Path", value=str(settings.project_root / "demos" / "demo_hr" / "docs"))
+
+        base_dir = st.selectbox(
+            "Baseline Run",
+            options=baselines,
+            format_func=lambda p: f"{p.parent.name}/{p.name}" if p.parent.name == "runs" else p.name,
+        )
+        default_upd = _default_regression_docs_dir(base_dir, settings)
+        upd_dir = st.text_input(
+            "Updated Documents Folder Path",
+            value=str(default_upd),
+            key=f"reg_upd_dir_{base_dir.parent.name}_{base_dir.name}",
+        )
+
+        suite_cases_count = 0
+        try:
+            suite_cases_count = len(
+                EvalSuite.model_validate_json((base_dir / "eval_suite.json").read_text(encoding="utf-8")).cases
+            )
+        except Exception:
+            pass
+
+        scope_options = [
+            f"Quick Stratified Audit (6 cases, ~12–18 calls — free-tier safe)",
+            f"Full Eval Suite (All {suite_cases_count or '20+'} cases — ~40–65 calls)",
+        ]
+        default_scope_idx = 0 if is_cloud_env else 1
+        selected_scope = st.selectbox(
+            "Evaluation Scope",
+            options=scope_options,
+            index=default_scope_idx,
+            key="reg_eval_scope",
+        )
+        max_cases = 6 if selected_scope.startswith("Quick") else None
+
         if st.button("Run Regression Audit", type="primary"):
             try:
+                resolved_upd = _resolve_doc_dir(upd_dir.strip(), settings.project_root)
                 with st.spinner("Evaluating baseline eval suite against updated documents..."):
                     reg = run_regression_check(
                         baseline_artifacts_dir=base_dir,
-                        updated_document_dir=Path(upd_dir),
+                        updated_document_dir=resolved_upd,
                         settings=settings,
+                        max_cases=max_cases,
+                    )
+                if reg.is_partial_subset:
+                    st.info(
+                        f"Quick Stratified Audit: evaluated {reg.total_cases}/{reg.suite_total_cases} cases "
+                        f"(`{reg.baseline_document_dir}` vs `{reg.updated_document_dir}`)."
+                    )
+                else:
+                    st.success(
+                        f"Full Regression Suite complete: evaluated all {reg.total_cases} cases "
+                        f"(`{reg.baseline_document_dir}` vs `{reg.updated_document_dir}`)."
                     )
                 c1, c2, c3, c4 = st.columns(4)
                 c1.metric("Old vs New Score", f"{reg.new_overall_score:.3f}", f"{reg.new_overall_score - reg.old_overall_score:+.3f}")
                 c2.metric("Still Passing", reg.still_passing)
                 c3.metric("New Failures", reg.new_failures)
                 c4.metric("Fixed Cases", reg.fixed_cases)
+                if reg.changed_facts_summary:
+                    st.markdown("**Behavioral Shifts / Changed Facts:**")
+                    for item in reg.changed_facts_summary:
+                        st.markdown(f"- {item}")
                 st.dataframe(pd.DataFrame([d.model_dump() for d in reg.case_diffs]), use_container_width=True, hide_index=True)
+            except LLMQuotaExhaustedError as exc:
+                st.error(
+                    f"Regression paused — daily/window provider quota exhausted: {exc}\n\n"
+                    "Tip: Groq enforces free-tier RPD limits per organization (creating new keys in the same Groq account "
+                    "shares the same 100 RPD quota). Wait for the refill timer, switch to a different Groq account/provider "
+                    "(e.g. Gemini or local Ollama), or use **Quick Stratified Audit (6 cases)**."
+                )
             except Exception as exc:
                 st.error(f"Regression run failed: {exc}")
         return

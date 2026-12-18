@@ -56,6 +56,10 @@ class LLMRateLimitError(LLMError):
     """Raised when provider rate limits (HTTP 429) persist after retries or quota exhaustion."""
 
 
+class LLMQuotaExhaustedError(LLMRateLimitError):
+    """Raised immediately when daily/window provider quota is exhausted and Retry-After exceeds safe waits."""
+
+
 class LLMClientRequestError(LLMError):
     """Raised immediately on non-retryable 4xx request/model/endpoint errors."""
 
@@ -64,6 +68,7 @@ FATAL_LLM_ERRORS = (
     BudgetExhaustedError,
     LLMAuthenticationError,
     LLMClientRequestError,
+    LLMQuotaExhaustedError,
 )
 
 
@@ -211,7 +216,7 @@ def _classify_exception(
                     f"Provider request quota exhausted (HTTP 429, remaining_requests=0, resets in {reset_req:.0f}s) "
                     f"for {target}. {detail}".strip()
                 )
-                return False, "http_429_request_quota_exhausted", reset_req, LLMRateLimitError(msg)
+                return False, "http_429_request_quota_exhausted", reset_req, LLMQuotaExhaustedError(msg)
             if retry_after is None:
                 tok_reset = parse_reset_duration(_header_get(exc.response.headers, "x-ratelimit-reset-tokens"))
                 if tok_reset is not None and tok_reset <= 90.0:
@@ -221,7 +226,7 @@ def _classify_exception(
                     f"Provider rate limit (HTTP 429) for {target} requested Retry-After={retry_after:.0f}s, "
                     f"which exceeds safe wait limits. {detail}".strip()
                 )
-                return False, "http_429_quota_window_too_long", retry_after, LLMRateLimitError(msg)
+                return False, "http_429_quota_window_too_long", retry_after, LLMQuotaExhaustedError(msg)
             msg = f"Provider rate limit (HTTP 429) for {target}: {detail or 'Too Many Requests'}."
             return True, "http_429", retry_after, LLMRateLimitError(msg)
         if status in (401, 403):

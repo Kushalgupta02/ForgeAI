@@ -231,9 +231,9 @@ class ForgeSettings(BaseModel):
             # When switching provider/endpoint without an explicit model, switch away from old-provider defaults cleanly
             prev_default = _default_model_for(old_provider, old_base)
             new_default_model = _default_model_for(updated.primary_llm.provider, updated.primary_llm.base_url)
-            if updated.primary_llm.model in {prev_default, "qwen2.5:3b", "llama-3.1-8b-instant"}:
+            if updated.primary_llm.model in {prev_default, "qwen2.5:3b", "llama-3.1-8b-instant", "openai/gpt-oss-20b"}:
                 updated.primary_llm.model = new_default_model
-            if updated.judge_llm.model in {prev_default, "qwen2.5:3b", "llama-3.1-8b-instant"}:
+            if updated.judge_llm.model in {prev_default, "qwen2.5:3b", "llama-3.1-8b-instant", "openai/gpt-oss-20b"}:
                 updated.judge_llm.model = new_default_model
 
         if api_key and api_key.strip():
