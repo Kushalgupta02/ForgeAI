@@ -165,7 +165,7 @@ class AgentRunner:
                         LLMMessage(role="user", content=user_msg),
                     ],
                     temperature=0.0,
-                    max_tokens=160,
+                    max_tokens=320,
                     json_mode=True,
                 )
                 parsed = parse_json_lenient(resp.content)

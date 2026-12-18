@@ -8,6 +8,7 @@ import json
 import logging
 import math
 import random
+import re
 import threading
 import time
 from abc import ABC, abstractmethod
@@ -27,6 +28,8 @@ logger = logging.getLogger(__name__)
 
 _PACE_LOCK = threading.Lock()
 _LAST_CALL_BY_ENDPOINT: dict[tuple[str, str], float] = {}
+_ENDPOINT_TOKEN_STATE: dict[tuple[str, str], tuple[int, float]] = {}  # (remaining_tokens, reset_at_monotonic)
+_DURATION_PART_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(ms|h|m|s)?", re.IGNORECASE)
 
 _RETRYABLE_NETWORK_ERRORS = (
     httpx.ConnectError,
@@ -99,19 +102,54 @@ def _extract_http_error_detail(response: httpx.Response, api_key: Optional[str] 
     return _sanitize_error_text(detail, api_key=api_key)
 
 
+def parse_reset_duration(raw: Any) -> Optional[float]:
+    """Parse provider duration strings like '54.93s', '1m12.5s', '500ms', '15h36m0s' into seconds."""
+    if raw is None:
+        return None
+    s = str(raw).strip()
+    if not s:
+        return None
+    try:
+        val = float(s)
+        return max(0.0, val) if math.isfinite(val) else None
+    except ValueError:
+        pass
+    total = 0.0
+    matched = False
+    for num_s, unit in _DURATION_PART_RE.findall(s):
+        if not num_s:
+            continue
+        matched = True
+        num = float(num_s)
+        u = (unit or "s").lower()
+        if u == "ms":
+            total += num / 1000.0
+        elif u == "h":
+            total += num * 3600.0
+        elif u == "m":
+            total += num * 60.0
+        else:
+            total += num
+    return max(0.0, total) if matched and math.isfinite(total) else None
+
+
+def _header_get(headers: Mapping[str, Any] | None, target_name: str) -> Any:
+    if not headers:
+        return None
+    tgt = target_name.lower()
+    for k, v in headers.items():
+        if str(k).lower() == tgt:
+            return v
+    return None
+
+
 def parse_retry_after(
     headers: Mapping[str, Any] | None,
     *,
     now: Optional[datetime] = None,
 ) -> Optional[float]:
     """Parse HTTP Retry-After header (numeric seconds or HTTP-date) into non-negative seconds."""
-    if not headers:
-        return None
-    raw_val: Any = None
-    for k, v in headers.items():
-        if str(k).lower() == "retry-after":
-            raw_val = v
-            break
+    raw_val = _header_get(headers, "retry-after")
     if raw_val is None:
         return None
     raw_str = str(raw_val).strip()
@@ -166,6 +204,18 @@ def _classify_exception(
         detail = _extract_http_error_detail(exc.response, api_key=config.api_key)
         retry_after = parse_retry_after(exc.response.headers)
         if status == 429:
+            rem_req = _header_get(exc.response.headers, "x-ratelimit-remaining-requests")
+            reset_req = parse_reset_duration(_header_get(exc.response.headers, "x-ratelimit-reset-requests"))
+            if rem_req is not None and str(rem_req).strip() == "0" and reset_req is not None and reset_req > 120.0:
+                msg = (
+                    f"Provider request quota exhausted (HTTP 429, remaining_requests=0, resets in {reset_req:.0f}s) "
+                    f"for {target}. {detail}".strip()
+                )
+                return False, "http_429_request_quota_exhausted", reset_req, LLMRateLimitError(msg)
+            if retry_after is None:
+                tok_reset = parse_reset_duration(_header_get(exc.response.headers, "x-ratelimit-reset-tokens"))
+                if tok_reset is not None and tok_reset <= 90.0:
+                    retry_after = tok_reset
             if retry_after is not None and retry_after > 90.0:
                 msg = (
                     f"Provider rate limit (HTTP 429) for {target} requested Retry-After={retry_after:.0f}s, "
@@ -250,22 +300,63 @@ class BaseLLMClient(ABC):
     ) -> LLMResponse:
         """Execute a single provider chat request."""
 
-    def _pace_if_needed(self) -> None:
-        """Enforce optional minimum spacing between calls per endpoint."""
-        interval = float(getattr(self.config, "min_call_interval_seconds", 0.0) or 0.0)
-        if interval <= 0.0:
+    def _record_rate_limit_headers(self, headers: Mapping[str, Any] | None) -> None:
+        """Record standard OpenAI/Groq token-bucket headers so subsequent calls pace proactively."""
+        rem_raw = _header_get(headers, "x-ratelimit-remaining-tokens")
+        reset_raw = _header_get(headers, "x-ratelimit-reset-tokens")
+        if rem_raw is None or reset_raw is None:
+            return
+        try:
+            rem_tokens = int(float(str(rem_raw).strip()))
+        except ValueError:
+            return
+        reset_secs = parse_reset_duration(reset_raw)
+        if reset_secs is None:
             return
         key = (str(self.config.provider), str(self.config.base_url).rstrip("/"))
+        with _PACE_LOCK:
+            _ENDPOINT_TOKEN_STATE[key] = (rem_tokens, time.monotonic() + min(reset_secs, 65.0))
+
+    def _pace_if_needed(self, messages: Optional[list[LLMMessage]] = None, max_tokens: int = 1200) -> None:
+        """Enforce optional call spacing and header-guided TPM pacing per endpoint."""
+        interval = float(getattr(self.config, "min_call_interval_seconds", 0.0) or 0.0)
+        key = (str(self.config.provider), str(self.config.base_url).rstrip("/"))
+        est_tokens = 0
+        if messages:
+            est_tokens = sum(_estimate_tokens(m.content) for m in messages) + min(max_tokens, 650) + 120
+
         wait_needed = 0.0
         with _PACE_LOCK:
             now = time.monotonic()
-            last = _LAST_CALL_BY_ENDPOINT.get(key)
-            if last is not None:
-                elapsed = now - last
-                if elapsed < interval:
-                    wait_needed = interval - elapsed
-            _LAST_CALL_BY_ENDPOINT[key] = now + wait_needed
+            tok_state = _ENDPOINT_TOKEN_STATE.get(key)
+            if tok_state is not None:
+                rem_tokens, reset_at = tok_state
+                if reset_at > now and est_tokens > 0 and rem_tokens < est_tokens:
+                    wait_needed = max(wait_needed, min(reset_at - now + 0.25, 62.0))
+                    # Reset window will have elapsed after sleeping `wait_needed`
+                    _ENDPOINT_TOKEN_STATE.pop(key, None)
+                elif reset_at <= now:
+                    _ENDPOINT_TOKEN_STATE.pop(key, None)
+
+            if interval > 0.0:
+                last = _LAST_CALL_BY_ENDPOINT.get(key)
+                if last is not None and (now - last) < interval:
+                    wait_needed = max(wait_needed, interval - (now - last))
+                _LAST_CALL_BY_ENDPOINT[key] = now + wait_needed
+
         if wait_needed > 0.0:
+            if self.budget is not None:
+                remaining = max(0.0, self.budget.max_seconds - self.budget.elapsed_seconds)
+                if wait_needed >= remaining:
+                    raise BudgetExhaustedError(
+                        f"Time budget insufficient for rate-limit pacing wait ({wait_needed:.1f}s >= {remaining:.1f}s left)"
+                    )
+            logger.info(
+                "ForgeAI pacing wait %.2fs for %s:%s before next call",
+                wait_needed,
+                self.config.provider,
+                self.config.model,
+            )
             time.sleep(wait_needed)
 
     def _notify_retry(
@@ -326,7 +417,7 @@ class BaseLLMClient(ABC):
                 if not ok:
                     raise BudgetExhaustedError(reason or "Budget exhausted")
 
-            self._pace_if_needed()
+            self._pace_if_needed(messages=messages, max_tokens=max_tokens)
 
             try:
                 response = self._raw_chat(
@@ -534,6 +625,7 @@ class OpenAICompatibleLLMClient(BaseLLMClient):
                 # Some OpenAI-compatible servers reject response_format; retry without it
                 payload.pop("response_format", None)
                 resp = client.post(url, headers=headers, json=payload)
+            self._record_rate_limit_headers(resp.headers)
             resp.raise_for_status()
             data = resp.json()
         elapsed_ms = (time.monotonic() - start) * 1000.0

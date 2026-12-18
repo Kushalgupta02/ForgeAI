@@ -67,6 +67,20 @@ def _default_base_url_for(provider: ProviderType) -> str:
     }[provider]
 
 
+def _default_model_for(provider: ProviderType, base_url: str = "") -> str:
+    if provider == "ollama":
+        return "qwen2.5:3b"
+    if provider == "openai_compatible":
+        if "groq.com" in base_url.lower():
+            return "openai/gpt-oss-20b"
+        return "gpt-4o-mini"
+    if provider == "gemini":
+        return "gemini-2.5-flash"
+    if provider == "anthropic":
+        return "claude-3-5-haiku-latest"
+    return "qwen2.5:3b"
+
+
 class ModelEndpointConfig(BaseModel):
     """Provider-agnostic endpoint configuration for generation or judging."""
 
@@ -75,7 +89,7 @@ class ModelEndpointConfig(BaseModel):
     base_url: str = "http://localhost:11434"
     api_key: Optional[str] = Field(default=None, repr=False)
     timeout_seconds: int = 90
-    max_retries: int = 4
+    max_retries: int = 5
     retry_base_delay: float = 1.5
     retry_max_delay: float = 30.0
     min_call_interval_seconds: float = 0.0
@@ -123,12 +137,12 @@ class ForgeSettings(BaseModel):
         } else "ollama"
 
         default_base_url = _default_base_url_for(provider)
-
-        primary_model = _env("FORGEAI_MODEL", "qwen2.5:3b") or "qwen2.5:3b"
         primary_base = _env("FORGEAI_BASE_URL", default_base_url) or default_base_url
+        default_model = _default_model_for(provider, primary_base)
+        primary_model = _env("FORGEAI_MODEL", default_model) or default_model
         primary_key = _env("FORGEAI_API_KEY", "") or None
         timeout_sec = _env_int("FORGEAI_REQUEST_TIMEOUT", 90)
-        max_retries = max(0, _env_int("FORGEAI_MAX_RETRIES", 4))
+        max_retries = max(0, _env_int("FORGEAI_MAX_RETRIES", 5))
         retry_base_delay = max(0.0, _env_float("FORGEAI_RETRY_BASE_DELAY", 1.5))
         retry_max_delay = max(1.0, _env_float("FORGEAI_RETRY_MAX_DELAY", 30.0))
         min_call_interval = max(0.0, _env_float("FORGEAI_MIN_CALL_INTERVAL_SECONDS", 0.0))
@@ -195,14 +209,13 @@ class ForgeSettings(BaseModel):
     ) -> "ForgeSettings":
         """Return a copy with in-memory session overrides without mutating process env."""
         updated = self.model_copy(deep=True)
+        old_provider = updated.primary_llm.provider
+        old_base = updated.primary_llm.base_url
         provider_changed = False
         if provider and provider in {"ollama", "openai_compatible", "gemini", "anthropic"}:
             provider_changed = provider != updated.primary_llm.provider
             updated.primary_llm.provider = provider  # type: ignore[assignment]
             updated.judge_llm.provider = provider  # type: ignore[assignment]
-        if model and model.strip():
-            updated.primary_llm.model = model.strip()
-            updated.judge_llm.model = model.strip()
         if base_url and base_url.strip():
             updated.primary_llm.base_url = base_url.strip()
             updated.judge_llm.base_url = base_url.strip()
@@ -210,6 +223,19 @@ class ForgeSettings(BaseModel):
             new_default_base = _default_base_url_for(updated.primary_llm.provider)
             updated.primary_llm.base_url = new_default_base
             updated.judge_llm.base_url = new_default_base
+
+        if model and model.strip():
+            updated.primary_llm.model = model.strip()
+            updated.judge_llm.model = model.strip()
+        elif provider_changed or (updated.primary_llm.base_url != old_base):
+            # When switching provider/endpoint without an explicit model, switch away from old-provider defaults cleanly
+            prev_default = _default_model_for(old_provider, old_base)
+            new_default_model = _default_model_for(updated.primary_llm.provider, updated.primary_llm.base_url)
+            if updated.primary_llm.model in {prev_default, "qwen2.5:3b", "llama-3.1-8b-instant"}:
+                updated.primary_llm.model = new_default_model
+            if updated.judge_llm.model in {prev_default, "qwen2.5:3b", "llama-3.1-8b-instant"}:
+                updated.judge_llm.model = new_default_model
+
         if api_key and api_key.strip():
             updated.primary_llm.api_key = api_key.strip()
             updated.judge_llm.api_key = api_key.strip()

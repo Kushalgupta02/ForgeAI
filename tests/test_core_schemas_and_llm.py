@@ -17,6 +17,7 @@ from app.llm.client import (
     LLMAuthenticationError,
     LLMClientRequestError,
     LLMRateLimitError,
+    parse_reset_duration,
     parse_retry_after,
 )
 from app.llm.json_repair import parse_json_lenient, validate_model_json
@@ -158,11 +159,14 @@ def test_observer_scrubs_secrets(tmp_path: Path) -> None:
 
 def test_settings_from_env(monkeypatch) -> None:
     monkeypatch.setenv("FORGEAI_PROVIDER", "openai_compatible")
-    monkeypatch.setenv("FORGEAI_MODEL", "llama-3.1-8b-instant")
+    monkeypatch.setenv("FORGEAI_BASE_URL", "https://api.groq.com/openai/v1")
+    monkeypatch.setenv("FORGEAI_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setenv("FORGEAI_JUDGE_MODEL", "openai/gpt-oss-20b")
     monkeypatch.setenv("FORGEAI_MAX_ITERATIONS", "5")  # capped to 3 per spec
     cfg = ForgeSettings.from_env()
     assert cfg.primary_llm.provider == "openai_compatible"
-    assert cfg.primary_llm.model == "llama-3.1-8b-instant"
+    assert cfg.primary_llm.model == "openai/gpt-oss-20b"
+    assert cfg.judge_llm.model == "openai/gpt-oss-20b"
     assert cfg.max_iterations == 3
 
 
@@ -170,6 +174,7 @@ def test_local_defaults_preserved_and_runtime_override_updates_base_url(monkeypa
     for key in (
         "FORGEAI_PROVIDER",
         "FORGEAI_MODEL",
+        "FORGEAI_JUDGE_MODEL",
         "FORGEAI_BASE_URL",
         "FORGEAI_API_KEY",
         "FORGEAI_EMBEDDING_PROVIDER",
@@ -181,9 +186,14 @@ def test_local_defaults_preserved_and_runtime_override_updates_base_url(monkeypa
     assert cfg.primary_llm.base_url == "http://localhost:11434"
     assert cfg.embedding_provider == "tfidf_svd"
 
-    switched = cfg.with_runtime_override(provider="openai_compatible", model="llama-3.1-8b-instant")
+    switched = cfg.with_runtime_override(
+        provider="openai_compatible",
+        base_url="https://api.groq.com/openai/v1",
+    )
     assert switched.primary_llm.provider == "openai_compatible"
-    assert switched.primary_llm.base_url == "https://api.openai.com/v1"
+    assert switched.primary_llm.base_url == "https://api.groq.com/openai/v1"
+    assert switched.primary_llm.model == "openai/gpt-oss-20b"
+    assert switched.judge_llm.model == "openai/gpt-oss-20b"
 
 
 def _make_http_status_error(
@@ -351,6 +361,57 @@ def test_controlled_call_pacing(monkeypatch) -> None:
     client.chat([LLMMessage(role="user", content="2")])
     assert len(sleeps) == 1
     assert abs(sleeps[0] - 0.3) < 1e-6
+
+
+def test_parse_reset_duration_and_token_header_pacing_and_daily_quota_fail_fast(monkeypatch) -> None:
+    assert abs((parse_reset_duration("54.93s") or 0.0) - 54.93) < 1e-3
+    assert abs((parse_reset_duration("1m12.5s") or 0.0) - 72.5) < 1e-3
+    assert abs((parse_reset_duration("500ms") or 0.0) - 0.5) < 1e-3
+    assert abs((parse_reset_duration("15h36m0s") or 0.0) - 56160.0) < 1e-3
+
+    sleeps: list[float] = []
+    clock = {"t": 200.0}
+    monkeypatch.setattr("app.llm.client.time.sleep", lambda sec: sleeps.append(sec))
+    monkeypatch.setattr("app.llm.client.time.monotonic", lambda: clock["t"])
+
+    cfg = ModelEndpointConfig(
+        provider="openai_compatible",
+        model="openai/gpt-oss-20b",
+        base_url="https://header-paced.example.com/v1",
+        max_retries=4,
+    )
+    client = _ScriptedEventLLM(config=cfg, outcomes=["ok-1", "ok-2"])
+    # Simulate tight remaining tokens header reported by provider
+    client._record_rate_limit_headers(
+        {"x-ratelimit-remaining-tokens": "50", "x-ratelimit-reset-tokens": "12.5s"}
+    )
+    resp = client.chat([LLMMessage(role="user", content="small prompt")], max_tokens=200)
+    assert resp.content == "ok-1"
+    assert len(sleeps) == 1
+    assert 12.5 <= sleeps[0] <= 13.0
+
+    # Simulate exhausted daily request quota (remaining_requests=0 with 15h reset): must fail immediately (0 retries)
+    sleeps.clear()
+    quota_cfg = cfg.model_copy(update={"base_url": "https://quota-test.example.com/v1"})
+    quota_client = _ScriptedEventLLM(
+        config=quota_cfg,
+        outcomes=[
+            _make_http_status_error(
+                429,
+                headers={
+                    "x-ratelimit-remaining-requests": "0",
+                    "x-ratelimit-reset-requests": "15h36m0s",
+                },
+                json_body={"error": {"message": "Requests per day limit reached"}},
+            ),
+            "Should not retry",
+        ],
+    )
+    with pytest.raises(LLMRateLimitError) as exc_info:
+        quota_client.chat([LLMMessage(role="user", content="hello")])
+    assert quota_client.calls == 1
+    assert sleeps == []
+    assert "remaining_requests=0" in str(exc_info.value)
 
 
 def test_hybrid_judge_isolates_single_rate_limit_but_aborts_on_auth_error() -> None:

@@ -60,11 +60,29 @@ def test_runtime_override_does_not_mutate_env() -> None:
     base = ForgeSettings.from_env()
     overridden = base.with_runtime_override(
         provider="openai_compatible",
-        model="llama-3.1-8b-instant",
+        model="openai/gpt-oss-20b",
         base_url="https://api.groq.com/openai/v1",
         api_key="dummy-session-key",
     )
     assert overridden.primary_llm.provider == "openai_compatible"
-    assert overridden.primary_llm.model == "llama-3.1-8b-instant"
+    assert overridden.primary_llm.model == "openai/gpt-oss-20b"
+    assert overridden.judge_llm.model == "openai/gpt-oss-20b"
     assert overridden.judge_llm.api_key == "dummy-session-key"
     assert base.primary_llm.api_key != "dummy-session-key"
+
+
+def test_active_model_config_displays_gpt_oss_in_ui(monkeypatch) -> None:
+    monkeypatch.setenv("FORGEAI_PROVIDER", "openai_compatible")
+    monkeypatch.setenv("FORGEAI_BASE_URL", "https://api.groq.com/openai/v1")
+    monkeypatch.setenv("FORGEAI_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setenv("FORGEAI_JUDGE_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setenv("FORGEAI_EMBEDDING_PROVIDER", "tfidf_svd")
+
+    app_path = str(Path(__file__).resolve().parent.parent / "app.py")
+    at = AppTest.from_file(app_path, default_timeout=15)
+    at.run()
+    assert not at.exception
+    captions = [c.value for c in at.sidebar.caption]
+    assert any("openai_compatible" in c for c in captions)
+    assert any("Model:" in c and "openai/gpt-oss-20b" in c for c in captions)
+    assert any("Judge:" in c and "openai/gpt-oss-20b" in c for c in captions)

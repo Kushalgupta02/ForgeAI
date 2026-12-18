@@ -111,7 +111,7 @@ class DebiasedLLMJudge:
                 ],
                 response_model=JudgeVerdict,
                 temperature=0.0,
-                max_tokens=380,
+                max_tokens=550,
             )
             # Clamp scores strictly to [0.0, 1.0]
             verdict.groundedness_score = max(0.0, min(1.0, float(verdict.groundedness_score)))

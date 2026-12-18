@@ -388,8 +388,8 @@ def main() -> None:
                 ["(Use Server Default)", "openai_compatible", "gemini", "anthropic", "ollama"],
                 index=0,
             )
-            ov_model = st.text_input("Model Name", value="")
-            ov_base = st.text_input("Base URL (optional)", value="")
+            ov_model = st.text_input("Model Name", value="", placeholder="e.g. openai/gpt-oss-20b or qwen2.5:3b")
+            ov_base = st.text_input("Base URL (optional)", value="", placeholder="e.g. https://api.groq.com/openai/v1")
             ov_key = st.text_input("API Key (session-only, never stored)", value="", type="password")
 
         settings = base_settings.with_runtime_override(

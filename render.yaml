@@ -8,10 +8,12 @@ services:
     envVars:
       - key: FORGEAI_PROVIDER
         value: openai_compatible
-      - key: FORGEAI_MODEL
-        sync: false
       - key: FORGEAI_BASE_URL
-        sync: false
+        value: https://api.groq.com/openai/v1
+      - key: FORGEAI_MODEL
+        value: openai/gpt-oss-20b
+      - key: FORGEAI_JUDGE_MODEL
+        value: openai/gpt-oss-20b
       - key: FORGEAI_API_KEY
         sync: false
       - key: FORGEAI_EMBEDDING_PROVIDER
