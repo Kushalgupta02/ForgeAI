@@ -433,7 +433,14 @@ def main() -> None:
         st.caption(f"Provider: `{settings.primary_llm.provider}`")
         st.caption(f"Model: `{settings.primary_llm.model}`")
         st.caption(f"Judge: `{settings.judge_llm.model}`")
-        configured_keys = settings.primary_llm.resolved_api_keys()
+        if hasattr(settings.primary_llm, "resolved_api_keys"):
+            configured_keys = settings.primary_llm.resolved_api_keys()
+        else:
+            configured_keys = [
+                part.strip()
+                for part in str(settings.primary_llm.api_key or "").replace(";", ",").replace("\n", ",").split(",")
+                if part.strip()
+            ]
         if len(configured_keys) > 1:
             key_status = f"Configured ({len(configured_keys)} keys failover)"
         elif configured_keys:

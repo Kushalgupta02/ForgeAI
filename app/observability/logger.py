@@ -18,6 +18,7 @@ _SECRET_PATTERNS = [
     re.compile(r"(AIza[0-9A-Za-z\-_]{20,})"),
     re.compile(r"(AQ\.[0-9A-Za-z\-_]{20,})"),
     re.compile(r"(gsk_[A-Za-z0-9_\-]{10,})"),
+    re.compile(r"(fm_[0-9A-Za-z_\-]{16,})"),
     re.compile(r"(x-api-key[\"']?\s*[:=]\s*[\"']?)[^\"'\s,}]+", re.IGNORECASE),
 ]
 _URL_KEY_PATTERN = re.compile(r"([?&](?:api_)?key=)[^&\s\"']+", re.IGNORECASE)

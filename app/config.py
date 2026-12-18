@@ -92,6 +92,8 @@ def _default_model_for(provider: ProviderType, base_url: str = "") -> str:
     if provider == "openai_compatible":
         if "groq.com" in base_url.lower():
             return "openai/gpt-oss-20b"
+        if "freemodel.in" in base_url.lower():
+            return "grok-4.7"
         return "gpt-4o-mini"
     if provider == "gemini":
         return "gemini-3.5-flash-lite"
@@ -273,6 +275,7 @@ class ForgeSettings(BaseModel):
                 "qwen2.5:3b",
                 "llama-3.1-8b-instant",
                 "openai/gpt-oss-20b",
+                "grok-4.7",
                 "gemini-2.5-flash",
                 "gemini-3.5-flash",
                 "gemini-3.5-flash-lite",
@@ -283,6 +286,7 @@ class ForgeSettings(BaseModel):
                 "qwen2.5:3b",
                 "llama-3.1-8b-instant",
                 "openai/gpt-oss-20b",
+                "grok-4.7",
                 "gemini-2.5-flash",
                 "gemini-3.5-flash",
                 "gemini-3.5-flash-lite",

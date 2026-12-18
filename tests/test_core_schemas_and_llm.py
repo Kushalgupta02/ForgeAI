@@ -670,3 +670,18 @@ def test_multi_key_failover_switches_on_429_without_sleeping_and_redacts_aq_keys
         both_dead.chat([LLMMessage(role="user", content="3")])
     assert both_dead.calls == 2
     assert "AQ.DummyTestKey" not in str(exc_info.value)
+
+
+def test_freemodel_endpoint_default_and_secret_redaction() -> None:
+    from app.config import ForgeSettings
+    from app.observability.logger import scrub_secrets
+
+    base = ForgeSettings.from_env()
+    switched = base.with_runtime_override(
+        provider="openai_compatible",
+        base_url="https://freemodel.in/v1",
+        api_key="fm_dummy_test_key_0123456789abcdef012345",
+    )
+    assert switched.primary_llm.model == "grok-4.7"
+    assert switched.judge_llm.model == "grok-4.7"
+    assert "[REDACTED]" in scrub_secrets("Header Bearer fm_dummy_test_key_0123456789abcdef012345 leaked")
