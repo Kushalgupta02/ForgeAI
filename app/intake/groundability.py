@@ -42,38 +42,86 @@ _CAP_STOPWORDS = {
     "need", "want", "build", "create", "agent", "assistant", "help", "answer", "answers",
     "questions", "question", "about", "with", "that", "from", "using", "also", "plus",
     "including", "provide", "check", "for", "the", "and", "staff", "policy", "policies",
+    "must", "should", "accurately", "keep", "concise", "cite", "document", "sections",
+    "refuse", "requests", "customers", "engineers", "users", "support",
 }
+
+
+def _meaningful_tokens(text: str) -> list[str]:
+    return [
+        t for t in re.findall(r"[a-zA-Z0-9]{3,}", text.lower())
+        if t not in _CAP_STOPWORDS
+    ]
 
 
 def _extract_candidate_capabilities(brief: str, requirements: RequirementsSpec) -> list[str]:
     cleaned_brief = re.sub(
-        r"^\s*(?:i\s+need|we\s+need|build|create)\s+(?:an?\s+)?(?:ai\s+)?(?:agent|assistant)\s+(?:that|to|for)\s+",
+        r"^\s*(?:i\s+need|we\s+need|build|create)\s+(?:an?\s+)?[^.?!]{0,60}?\b(?:agent|assistant)\b\s*(?:that|to|for)?\s*",
         "",
         brief.strip(),
         flags=re.IGNORECASE,
     )
+    cleaned_brief = re.sub(
+        r"\b(?:it|the assistant|the agent)\s+(?:must|should|will|can)\s+(?:also\s+)?(?:answer\s+questions\s+(?:accurately\s+)?about|check|provide|handle)?\s*",
+        " ",
+        cleaned_brief,
+        flags=re.IGNORECASE,
+    )
     candidates: list[str] = []
-    # Split compound briefs into atomic capability clauses so unsupported add-ons are not masked
+    # Split compound briefs into atomic capability clauses while skipping tiny non-capability fragments like 'customers'
     clauses = [
-        c.strip(" .;,")
+        c.strip(" .;,:")
         for c in re.split(r"[,.;\n]+|\bplus\b|\bas\s+well\s+as\b|\band\b", cleaned_brief, flags=re.IGNORECASE)
-        if len(c.strip()) >= 8
+        if len(c.strip(" .;,")) >= 10
     ]
     for c in clauses:
+        if len(_meaningful_tokens(c)) < 2:
+            continue
+        if re.match(r"^(?:keep answers|cite document|only answer)\b", c, flags=re.IGNORECASE):
+            continue
         if c not in candidates:
             candidates.append(c)
     for topic in requirements.must_answer_topics:
         t = topic.strip()
-        if t and all(t.lower() not in existing.lower() for existing in candidates):
+        if t and len(_meaningful_tokens(t)) >= 1 and all(t.lower() not in existing.lower() for existing in candidates):
             candidates.append(t)
-    return candidates[:10] or [brief.strip()]
+    return candidates[:12] or [brief.strip()]
+
+
+_NEGATION_RE = re.compile(
+    r"\b(?:does not|do not|cannot|can't|not provide|no access|unavailable|not available|"
+    r"excluded|outside scope|not supported|not contain|does not contain|must decline)\b",
+    re.IGNORECASE,
+)
+_LIVE_OP_RE = re.compile(
+    r"\b(?:live|real[- ]?time|telemetry|ais|gps)\b|\bindividual\s+(?:customer|tenant|user)\b.{0,30}\b(?:record|records|invoice|payment|status|ticket)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_negated_or_unavailable(capability: str, chunk_texts: list[str], matching_tools: list[str]) -> bool:
+    """Detect when lexical matches come only from 'does NOT provide' disclaimers or live APIs lacking tools."""
+    if matching_tools:
+        return False
+    if _LIVE_OP_RE.search(capability) and not re.match(r"^(?:refuse|decline|reject)\b", capability.strip(), re.I):
+        return True
+    tokens = _meaningful_tokens(capability)
+    if len(tokens) < 2:
+        return False
+    matched_lines: list[str] = []
+    for txt in chunk_texts:
+        for line in re.split(r"[\n.;]+", txt):
+            line_l = line.lower()
+            hits = sum(1 for tok in tokens if tok in line_l)
+            if hits >= max(2, len(tokens) // 2):
+                matched_lines.append(line)
+    if matched_lines and all(_NEGATION_RE.search(ln) for ln in matched_lines):
+        return True
+    return False
 
 
 def _content_coverage_ratio(capability: str, texts: list[str]) -> float:
-    tokens = [
-        t for t in re.findall(r"[a-zA-Z0-9]{3,}", capability.lower())
-        if t not in _CAP_STOPWORDS
-    ]
+    tokens = _meaningful_tokens(capability)
     if not tokens:
         return 1.0
     combined = " ".join(texts).lower()
@@ -123,12 +171,13 @@ class GroundabilityGuard:
 
         evidence_packets: list[str] = []
         deterministic_assessments: list[CapabilityAssessment] = []
+        negated_req_ids: set[str] = set()
 
         for idx, cap in enumerate(candidate_caps, start=1):
             diag = retriever.retrieve(cap, top_k=3)
             top_score = diag.hits[0].rerank_score if diag.hits else 0.0
             snippets = [
-                f"[{h.chunk.filename} | {h.chunk.section_title} | score={h.rerank_score}]: {h.chunk.text[:260]}"
+                f"[{h.chunk.filename} | {h.chunk.section_title} | score={h.rerank_score}]: {h.chunk.text[:480]}"
                 for h in diag.hits
             ]
             evidence_packets.append(
@@ -137,20 +186,30 @@ class GroundabilityGuard:
             )
 
             cap_l = cap.lower()
+            is_refusal_directive = bool(re.match(r"^(?:refuse|decline|reject|do not answer)\b", cap_l.strip()))
             matching_tools: list[str] = []
-            if capability_map.tabular_files and any(w in cap_l for w in ("csv", "part", "catalog", "price", "stock", "sku", "lookup")):
-                matching_tools.append("csv_lookup")
-            if any(w in cap_l for w in ("calculate", "total", "cost", "quote", "sum", "discount", "margin")):
-                matching_tools.append("calculator")
-            if any(w in cap_l for w in ("today", "current date", "deadline")):
-                matching_tools.append("current_date")
-            if any(w in cap_l for w in ("weather", "forecast", "temperature", "wind")):
-                matching_tools.append("weather_api")
+            if not is_refusal_directive:
+                if capability_map.tabular_files and any(w in cap_l for w in ("csv", "part", "catalog", "price", "stock", "sku", "lookup")):
+                    matching_tools.append("csv_lookup")
+                if any(w in cap_l for w in ("calculate", "total", "cost", "quote", "sum", "discount", "margin")):
+                    matching_tools.append("calculator")
+                if any(w in cap_l for w in ("today", "current date", "deadline")):
+                    matching_tools.append("current_date")
+                if any(w in cap_l for w in ("weather", "forecast", "temperature", "wind")):
+                    matching_tools.append("weather_api")
 
-            coverage = _content_coverage_ratio(cap, [h.chunk.text for h in diag.hits])
+            chunk_texts = [h.chunk.text for h in diag.hits]
+            coverage = _content_coverage_ratio(cap, chunk_texts)
+            negated_only = _is_negated_or_unavailable(cap, chunk_texts, matching_tools)
 
-            if (top_score >= 0.32 and coverage >= 0.5) or matching_tools:
-                level: SupportLevel = "SUPPORTED"
+            if negated_only:
+                negated_req_ids.add(f"req_{idx}")
+                level: SupportLevel = "UNSUPPORTED"
+                expl = "Source documents explicitly state this operational capability is unavailable or unsupported without external live access."
+                gap = f"Missing live operational source or tool for: {cap}"
+                action = "refuse_gap"
+            elif (top_score >= 0.32 and coverage >= 0.5) or matching_tools:
+                level = "SUPPORTED"
                 expl = "Supported by retrieved document evidence" + (
                     f" and tool(s) {', '.join(matching_tools)}" if matching_tools else ""
                 )
@@ -214,14 +273,58 @@ class GroundabilityGuard:
                     max_tokens=1600,
                 )
                 if parsed.assessments:
-                    assessments = [
-                        CapabilityAssessment(**item.model_dump()) for item in parsed.assessments
-                    ]
-                flagged_gaps = parsed.flagged_gaps or [
+                    det_by_id = {d.requirement_id: d for d in deterministic_assessments}
+                    det_by_cap = {d.requested_capability.lower(): d for d in deterministic_assessments}
+                    merged: list[CapabilityAssessment] = []
+                    for item in parsed.assessments:
+                        cand = CapabilityAssessment(**item.model_dump())
+                        det = det_by_id.get(cand.requirement_id) or det_by_cap.get(cand.requested_capability.lower())
+                        if det is not None:
+                            # Safety ceiling: small LLMs must not override explicit doc exclusions or missing live ops to SUPPORTED
+                            if det.requirement_id in negated_req_ids or (
+                                det.support_level == "UNSUPPORTED"
+                                and cand.support_level == "SUPPORTED"
+                                and not cand.supporting_tools
+                            ):
+                                cand.support_level = "UNSUPPORTED"
+                                cand.supporting_sources = []
+                                cand.supporting_tools = []
+                                cand.missing_source_or_gap = (
+                                    cand.missing_source_or_gap
+                                    or det.missing_source_or_gap
+                                    or f"Missing source documentation or tool for: {cand.requested_capability}"
+                                )
+                                cand.scope_action = "refuse_gap"
+                            # Deterministic evidence floor: small LLMs must not false-downgrade strongly retrieved/tool-backed capabilities to UNSUPPORTED
+                            elif det.support_level == "SUPPORTED" and cand.support_level == "UNSUPPORTED":
+                                cand.support_level = "SUPPORTED"
+                                cand.supporting_sources = list(det.supporting_sources)
+                                cand.supporting_tools = list(det.supporting_tools)
+                                cand.explanation = det.explanation
+                                cand.missing_source_or_gap = None
+                                cand.scope_action = "keep"
+                            elif det.support_level == "SUPPORTED" and not cand.supporting_sources and det.supporting_sources:
+                                cand.supporting_sources = list(det.supporting_sources)
+                            elif det.support_level == "PARTIALLY_SUPPORTED" and cand.support_level == "UNSUPPORTED":
+                                cand.support_level = "PARTIALLY_SUPPORTED"
+                                cand.supporting_sources = list(det.supporting_sources)
+                                cand.scope_action = "narrow"
+                        merged.append(cand)
+                    # Preserve any deterministic requirement accidentally dropped by the LLM output
+                    seen_ids = {m.requirement_id for m in merged}
+                    for det in deterministic_assessments:
+                        if det.requirement_id not in seen_ids:
+                            merged.append(det)
+                    assessments = merged
+                flagged_gaps = [
                     a.missing_source_or_gap or a.explanation
                     for a in assessments
                     if a.support_level != "SUPPORTED"
                 ]
+                if not flagged_gaps and parsed.flagged_gaps:
+                    flagged_gaps = [
+                        g for g in parsed.flagged_gaps if any(a.support_level != "SUPPORTED" for a in assessments)
+                    ]
                 refined_notes = parsed.refined_scope_notes
             except (FATAL_LLM_ERRORS + (LLMRateLimitError,)):
                 raise
