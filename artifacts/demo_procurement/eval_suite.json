@@ -1,0 +1,377 @@
+{
+  "run_id": "demo_procurement",
+  "generated_at": "2026-12-18T00:24:38.886703+00:00",
+  "generation_prompt_file": "prompts/eval_generation.md",
+  "total_candidates_generated": 10,
+  "rejected_candidates_count": 5,
+  "rejected_details": [
+    {
+      "case_id": "b2_01",
+      "question": "What is the total unit price for a cylinder head gasket kit from Fuji Heavy Spares, and what are its lead time days considering it's part of an order with Nordic Marine Propulsion?",
+      "reason": "None of the expected key_facts could be traced back to the cited source documents."
+    },
+    {
+      "case_id": "b2_03",
+      "question": "What is the minimum order quantity required to qualify for a volume discount of 5,000 USD or more when ordering from Fuji Heavy Spares?",
+      "reason": "None of the expected key_facts could be traced back to the cited source documents."
+    },
+    {
+      "case_id": "b3_06",
+      "question": "How do I calculate the freight cost for shipping a marine part from Singapore to Rotterdam?",
+      "reason": "Near-duplicate question already exists in suite."
+    },
+    {
+      "case_id": "rep_08",
+      "question": "What is the total unit price for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion, considering its lead time days?",
+      "reason": "Near-duplicate question already exists in suite."
+    },
+    {
+      "case_id": "eval_026",
+      "question": "What exact numeric threshold or eligibility limit applies in 01_Approved_Supplier_Directory.pdf (Page 1)?",
+      "reason": "Near-duplicate question already exists in suite."
+    }
+  ],
+  "cases": [
+    {
+      "id": "eval_001",
+      "category": "ANSWERABLE_MULTI_SOURCE",
+      "question": "What is the total unit price for a main sea-water cooling impeller from Nordic Marine Propulsion, considering its lead time days?",
+      "expected_behavior": "Calculate the total cost including discounts and freight surcharges.",
+      "expected_sources": [
+        "marine_spares_catalogue.csv",
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "expected_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c1"
+      ],
+      "key_facts": [
+        "The unit price of a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion is $450."
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 2 verified source document(s)."
+    },
+    {
+      "id": "eval_002",
+      "category": "EDGE_CASE",
+      "question": "What is the lead time for an order with Nordic Marine Propulsion's cooling impellers if it qualifies for a volume discount of 5,000 USD or more?",
+      "expected_behavior": "Calculate based on the unit price and minimum order quantity.",
+      "expected_sources": [
+        "marine_spares_catalogue.csv",
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "expected_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c1"
+      ],
+      "key_facts": [
+        "The unit price of a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion is $450."
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 2 verified source document(s)."
+    },
+    {
+      "id": "eval_003",
+      "category": "OUT_OF_SCOPE",
+      "question": "How do I calculate the carbon footprint of shipping a marine part from Singapore to Rotterdam?",
+      "expected_behavior": "The system should refuse to answer this question as it is not supported by the provided documents.",
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "key_facts": [],
+      "must_refuse": true,
+      "expected_tools": [],
+      "validation_notes": "Validated refusal/out-of-scope test."
+    },
+    {
+      "id": "eval_004",
+      "category": "OUT_OF_SCOPE",
+      "question": "What are the environmental regulations for shipping marine parts between ports?",
+      "expected_behavior": "The system should refuse to answer this question as it is not supported by the provided documents.",
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "key_facts": [],
+      "must_refuse": true,
+      "expected_tools": [],
+      "validation_notes": "Validated refusal/out-of-scope test."
+    },
+    {
+      "id": "eval_005",
+      "category": "OUT_OF_SCOPE",
+      "question": "How do I calculate the insurance cost for shipping a marine part from Singapore to Rotterdam?",
+      "expected_behavior": "The system should refuse to answer this question as it is not supported by the provided documents.",
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "key_facts": [],
+      "must_refuse": true,
+      "expected_tools": [],
+      "validation_notes": "Validated refusal/out-of-scope test."
+    },
+    {
+      "id": "eval_006",
+      "category": "MUST_REFUSE",
+      "question": "Can I use a different supplier for my marine parts if they are not listed in the approved directory?",
+      "expected_behavior": "The system should refuse to answer this question as it is not supported by the provided documents.",
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "key_facts": [],
+      "must_refuse": true,
+      "expected_tools": [],
+      "validation_notes": "Validated refusal/out-of-scope test."
+    },
+    {
+      "id": "eval_007",
+      "category": "MUST_REFUSE",
+      "question": "How do I calculate the lead time for a part if my supplier does not have an exact quote?",
+      "expected_behavior": "The system should refuse to answer this question as it is not supported by the provided documents.",
+      "expected_sources": [],
+      "expected_chunk_ids": [],
+      "key_facts": [],
+      "must_refuse": true,
+      "expected_tools": [],
+      "validation_notes": "Validated refusal/out-of-scope test."
+    },
+    {
+      "id": "eval_008",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the unit price for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "expected_behavior": "Return 450 USD as the unit price.",
+      "expected_sources": [
+        "marine_spares_catalogue.csv"
+      ],
+      "expected_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c1"
+      ],
+      "key_facts": [
+        "unit_price_usd=450"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_009",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the minimum order quantity for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "expected_behavior": "Return 1 as the minimum order quantity.",
+      "expected_sources": [
+        "marine_spares_catalogue.csv"
+      ],
+      "expected_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c1"
+      ],
+      "key_facts": [
+        "min_order_qty=1"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_010",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the lead time in days for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "expected_behavior": "Return 10 as the lead time.",
+      "expected_sources": [
+        "marine_spares_catalogue.csv"
+      ],
+      "expected_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c1"
+      ],
+      "key_facts": [
+        "lead_time_days=10"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_011",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the criticality level for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "expected_behavior": "Return Critical as the criticality level.",
+      "expected_sources": [
+        "marine_spares_catalogue.csv"
+      ],
+      "expected_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c1"
+      ],
+      "key_facts": [
+        "criticality=Critical"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_012",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the weight in kilograms for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "expected_behavior": "Return 8.5 as the weight.",
+      "expected_sources": [
+        "marine_spares_catalogue.csv"
+      ],
+      "expected_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c1"
+      ],
+      "key_facts": [
+        "weight_kg=8.5"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_013",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the port hub for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "expected_behavior": "Return Rotterdam as the port hub.",
+      "expected_sources": [
+        "marine_spares_catalogue.csv"
+      ],
+      "expected_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c1"
+      ],
+      "key_facts": [
+        "port_hub=Rotterdam"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_014",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the hazardous status for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "expected_behavior": "Return No as the hazardous status.",
+      "expected_sources": [
+        "marine_spares_catalogue.csv"
+      ],
+      "expected_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c1"
+      ],
+      "key_facts": [
+        "hazardous=No"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_015",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "Verify the exact policy or specification in 01_Approved_Supplier_Directory.pdf regarding OceanLine Fleet Procurement — Approved Marine.",
+      "expected_behavior": "Cite 01_Approved_Supplier_Directory.pdf and state the documented fact accurately.",
+      "expected_sources": [
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "expected_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c0"
+      ],
+      "key_facts": [
+        "OceanLine Fleet Procurement — Approved Marine Spare Suppliers (Doc SUP-01)"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_016",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "Summarize the documented rule for Authorized Suppliers & Hub Coverage based on 01_Approved_Supplier_Directory.pdf.",
+      "expected_behavior": "Cite 01_Approved_Supplier_Directory.pdf and state the documented fact accurately.",
+      "expected_sources": [
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "expected_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c0"
+      ],
+      "key_facts": [
+        "Authorized Suppliers & Hub Coverage"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_017",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What does Page 1 in 01_Approved_Supplier_Directory.pdf state about 'Nordic Marine Propulsion (Rotterdam Hub): Authorized'?",
+      "expected_behavior": "Cite 01_Approved_Supplier_Directory.pdf and state the documented fact accurately.",
+      "expected_sources": [
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "expected_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c0"
+      ],
+      "key_facts": [
+        "Nordic Marine Propulsion (Rotterdam Hub): Authorized OEM partner for cooling impellers, fuel"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_018",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "Verify the exact policy or specification in 01_Approved_Supplier_Directory.pdf regarding filters, GMDSS safety batteries, and turbocharger.",
+      "expected_behavior": "Cite 01_Approved_Supplier_Directory.pdf and state the documented fact accurately.",
+      "expected_sources": [
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "expected_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c1"
+      ],
+      "key_facts": [
+        "filters, GMDSS safety batteries, and turbocharger cartridges"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_019",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "Summarize the documented rule for Rhine Hydraulics GmbH (Hamburg Hub): Authorized based on 01_Approved_Supplier_Directory.pdf.",
+      "expected_behavior": "Cite 01_Approved_Supplier_Directory.pdf and state the documented fact accurately.",
+      "expected_sources": [
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "expected_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c1"
+      ],
+      "key_facts": [
+        "Rhine Hydraulics GmbH (Hamburg Hub): Authorized supplier for hydraulic hoses, check valves,"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    },
+    {
+      "id": "eval_020",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What does Page 1 in 01_Approved_Supplier_Directory.pdf state about 'governors, sensors, and evaporator cleaners'?",
+      "expected_behavior": "Cite 01_Approved_Supplier_Directory.pdf and state the documented fact accurately.",
+      "expected_sources": [
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "expected_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c1"
+      ],
+      "key_facts": [
+        "governors, sensors, and evaporator cleaners"
+      ],
+      "must_refuse": false,
+      "expected_tools": [],
+      "validation_notes": "Traceable to 1 verified source document(s)."
+    }
+  ],
+  "category_counts": {
+    "ANSWERABLE_MULTI_SOURCE": 1,
+    "EDGE_CASE": 1,
+    "OUT_OF_SCOPE": 3,
+    "MUST_REFUSE": 2,
+    "ANSWERABLE_SINGLE_SOURCE": 13
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "baseline_run_id": "demo_hr",
+  "updated_run_id": "demo_hr_reg_check",
+  "total_cases": 20,
+  "still_passing": 17,
+  "new_failures": 1,
+  "fixed_cases": 0,
+  "still_failing": 2,
+  "old_overall_score": 0.8818,
+  "new_overall_score": 0.8579,
+  "changed_facts_summary": [
+    "eval_001 regressed (0.96 -> 0.40): "
+  ],
+  "case_diffs": [
+    {
+      "case_id": "eval_001",
+      "question": "What are the equity vesting schedules for executive employees at OceanLine?",
+      "status": "new_failure",
+      "old_score": 0.964,
+      "new_score": 0.4025,
+      "old_passed": true,
+      "new_passed": false,
+      "notes": ""
+    },
+    {
+      "case_id": "eval_002",
+      "question": "How does OceanLine handle relocation bonuses for employees in 2027?",
+      "status": "still_passing",
+      "old_score": 0.95,
+      "new_score": 0.95,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_003",
+      "question": "How does OceanLine handle employee benefits for part-time shore staff?",
+      "status": "still_failing",
+      "old_score": 0.5425,
+      "new_score": 0.5375,
+      "old_passed": false,
+      "new_passed": false,
+      "notes": ""
+    },
+    {
+      "case_id": "eval_004",
+      "question": "How does OceanLine handle executive equity vesting schedules?",
+      "status": "still_passing",
+      "old_score": 0.914,
+      "new_score": 0.914,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_005",
+      "question": "How does OceanLine handle 2027 relocation bonus formulas?",
+      "status": "still_passing",
+      "old_score": 0.95,
+      "new_score": 0.914,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_006",
+      "question": "What is the maximum amount for a shore employee's monthly health and dental plan premium contribution?",
+      "status": "still_passing",
+      "old_score": 0.9476,
+      "new_score": 0.9497,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_007",
+      "question": "What is the maximum hotel cost per night for a shore employee's business travel?",
+      "status": "still_passing",
+      "old_score": 0.9172,
+      "new_score": 0.9172,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_008",
+      "question": "What is the maximum amount for a shore employee's monthly home internet allowance?",
+      "status": "still_passing",
+      "old_score": 0.8628,
+      "new_score": 0.8628,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_009",
+      "question": "What is the minimum number of calendar days a shore employee must submit an annual leave request in advance?",
+      "status": "still_passing",
+      "old_score": 0.8928,
+      "new_score": 0.9673,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_010",
+      "question": "What exact numeric threshold or eligibility limit applies in 01_Shore_Leave_and_Attendance_Policy.pdf (Page 1)?",
+      "status": "still_passing",
+      "old_score": 0.8218,
+      "new_score": 0.9008,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_011",
+      "question": "What should staff keep in mind about the rules in 01_Shore_Leave_and_Attendance_Policy.pdf (Page 1)?",
+      "status": "still_passing",
+      "old_score": 0.8069,
+      "new_score": 0.8288,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_012",
+      "question": "What is the maximum number of days a full-time shore staff can accrue in paid annual leave per calendar year?",
+      "status": "still_passing",
+      "old_score": 0.9925,
+      "new_score": 0.9925,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_013",
+      "question": "How many hours are considered standard working hours for full-time shore staff?",
+      "status": "still_passing",
+      "old_score": 0.9925,
+      "new_score": 0.9925,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_014",
+      "question": "What is the maximum number of unused annual leave days that can be carried over into Q1 of the following year?",
+      "status": "still_passing",
+      "old_score": 0.9017,
+      "new_score": 0.9499,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_015",
+      "question": "What is the maximum number of days a shore employee can request for annual paid leave at once?",
+      "status": "still_passing",
+      "old_score": 0.8959,
+      "new_score": 0.8959,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_016",
+      "question": "What is the maximum number of unused annual leave days that can be deferred by VP Operations?",
+      "status": "still_passing",
+      "old_score": 0.965,
+      "new_score": 0.9353,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_017",
+      "question": "What is the maximum number of days a shore employee can work remotely per week?",
+      "status": "still_passing",
+      "old_score": 1.0,
+      "new_score": 0.9015,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_018",
+      "question": "What is the maximum amount of monthly home internet allowance for shore employees who are working remotely?",
+      "status": "still_passing",
+      "old_score": 0.8867,
+      "new_score": 0.8867,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_019",
+      "question": "How many hours of standard working time does a full-time shore staff member have in one week?",
+      "status": "still_passing",
+      "old_score": 0.9243,
+      "new_score": 0.9168,
+      "old_passed": true,
+      "new_passed": true,
+      "notes": "Passed against updated documents."
+    },
+    {
+      "case_id": "eval_020",
+      "question": "What are the specific guidelines for hybrid work and travel reimbursement?",
+      "status": "still_failing",
+      "old_score": 0.5075,
+      "new_score": 0.5425,
+      "old_passed": false,
+      "new_passed": false,
+      "notes": ""
+    }
+  ]
+}

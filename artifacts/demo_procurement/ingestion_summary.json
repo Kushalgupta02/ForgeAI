@@ -1,0 +1,107 @@
+{
+  "source_dir": "demos/demo_procurement/docs",
+  "documents": [
+    {
+      "doc_id": "01_approved_supplier_directory_1bcfe6dc",
+      "filename": "01_Approved_Supplier_Directory.pdf",
+      "source_path": "demos/demo_procurement/docs/01_Approved_Supplier_Directory.pdf",
+      "doc_type": "pdf",
+      "raw_text": "OceanLine Fleet Procurement — Approved Marine Spare Suppliers (Doc SUP-01)\n1. Authorized Suppliers & Hub Coverage\nNordic Marine Propulsion (Rotterdam Hub): Authorized OEM partner for cooling impellers, fuel\ninjectors, thrust bearings, shaft couplings, and boiler valves. Payment terms: Net-30.\nFuji Heavy Spares (Singapore Hub): Authorized supplier for engine gasket kits, lube oil\nfilters, GMDSS safety batteries, and turbocharger cartridges. Payment terms: Net-45.\nRhine Hydraulics GmbH (Hamburg Hub): Authorized supplier for hydraulic hoses, check valves,\ngovernors, sensors, and evaporator cleaners. Payment terms: Net-30.\nSeaSeal Singapore (Singapore Hub): Authorized supplier for stern tube shaft seals, ballast\npumps, fire nozzles, and sea-chest strainers. Payment terms: Net-30.\n2. Volume Discounts, Warranties & Compliance\nVolume Discount Rule: Single purchase orders with a parts subtotal of 5,000 USD or more\nplaced with the SAME approved supplier receive a 5% discount on the parts subtotal (before\nfreight surcharges).\nOEM Warranty: Critical and High criticality spares carry a 12-month warranty from\ninstallation or 2,000 running hours, whichever comes first.\nQuality Certification: All suppliers must maintain active ISO-9001 certification and provide\nClassification Society Type Approval certificates (DNV, Lloyd's Register, or ClassNK) for\nCritical-rated components.",
+      "sections": [
+        {
+          "section_id": "page_1",
+          "title": "Page 1",
+          "page_number": 1,
+          "text": "OceanLine Fleet Procurement — Approved Marine Spare Suppliers (Doc SUP-01)\n1. Authorized Suppliers & Hub Coverage\nNordic Marine Propulsion (Rotterdam Hub): Authorized OEM partner for cooling impellers, fuel\ninjectors, thrust bearings, shaft couplings, and boiler valves. Payment terms: Net-30.\nFuji Heavy Spares (Singapore Hub): Authorized supplier for engine gasket kits, lube oil\nfilters, GMDSS safety batteries, and turbocharger cartridges. Payment terms: Net-45.\nRhine Hydraulics GmbH (Hamburg Hub): Authorized supplier for hydraulic hoses, check valves,\ngovernors, sensors, and evaporator cleaners. Payment terms: Net-30.\nSeaSeal Singapore (Singapore Hub): Authorized supplier for stern tube shaft seals, ballast\npumps, fire nozzles, and sea-chest strainers. Payment terms: Net-30.\n2. Volume Discounts, Warranties & Compliance\nVolume Discount Rule: Single purchase orders with a parts subtotal of 5,000 USD or more\nplaced with the SAME approved supplier receive a 5% discount on the parts subtotal (before\nfreight surcharges).\nOEM Warranty: Critical and High criticality spares carry a 12-month warranty from\ninstallation or 2,000 running hours, whichever comes first.\nQuality Certification: All suppliers must maintain active ISO-9001 certification and provide\nClassification Society Type Approval certificates (DNV, Lloyd's Register, or ClassNK) for\nCritical-rated components.",
+          "char_count": 1383
+        }
+      ],
+      "metadata": {
+        "extension": ".pdf",
+        "size_bytes": 2584,
+        "section_count": 1
+      },
+      "word_count": 185,
+      "injection_warnings": [],
+      "is_tabular": false,
+      "csv_columns": [],
+      "csv_row_count": 0
+    },
+    {
+      "doc_id": "02_procurement_and_freight_policy_9fcf3304",
+      "filename": "02_Procurement_and_Freight_Policy.pdf",
+      "source_path": "demos/demo_procurement/docs/02_Procurement_and_Freight_Policy.pdf",
+      "doc_type": "pdf",
+      "raw_text": "OceanLine Fleet Procurement — Ordering, Approval & Freight Policy (Doc PROC-02)\n1. Purchase Order Approval Thresholds\nTier 1 (Total Order Value up to 2,500 USD inclusive): May be approved directly by the Port\nBuyer or Chief Engineer.\nTier 2 (Total Order Value from 2,500.01 USD up to 15,000 USD inclusive): Requires written\nsign-off from the Fleet Procurement Manager.\nTier 3 (Total Order Value above 15,000 USD): Requires Technical Director approval plus at\nleast 3 written competitive supplier quotes.\n2. Freight Surcharges, Express Air & Lead Times\nStandard Sea/Road Freight: Standard shipping is complimentary (0 USD) for orders with a\nparts subtotal of 2,000 USD or more. Orders under 2,000 USD incur a flat 180 USD handling\nand standard freight fee.\nExpress Air Freight: Adds a surcharge equal to 15% of the discounted parts subtotal OR a 250\nUSD minimum fee, whichever is greater. Express air cuts standard catalogue lead time by 50%,\nrounded up to whole days (e.g., 14 days becomes 7 days; 7 days becomes 4 days).\nHazardous Goods Restriction: Items marked hazardous = Yes (such as lithium batteries\nBAT-905-LI and descaling acid CLN-204-CH) are strictly prohibited from Express Air Freight\nand must ship via standard dangerous-goods sea/road transport.\nCustoms Buffer: When shipping parts to a vessel outside the part's listed port_hub country,\nadd +3 business days for customs clearance to the calculated lead time.",
+      "sections": [
+        {
+          "section_id": "page_1",
+          "title": "Page 1",
+          "page_number": 1,
+          "text": "OceanLine Fleet Procurement — Ordering, Approval & Freight Policy (Doc PROC-02)\n1. Purchase Order Approval Thresholds\nTier 1 (Total Order Value up to 2,500 USD inclusive): May be approved directly by the Port\nBuyer or Chief Engineer.\nTier 2 (Total Order Value from 2,500.01 USD up to 15,000 USD inclusive): Requires written\nsign-off from the Fleet Procurement Manager.\nTier 3 (Total Order Value above 15,000 USD): Requires Technical Director approval plus at\nleast 3 written competitive supplier quotes.\n2. Freight Surcharges, Express Air & Lead Times\nStandard Sea/Road Freight: Standard shipping is complimentary (0 USD) for orders with a\nparts subtotal of 2,000 USD or more. Orders under 2,000 USD incur a flat 180 USD handling\nand standard freight fee.\nExpress Air Freight: Adds a surcharge equal to 15% of the discounted parts subtotal OR a 250\nUSD minimum fee, whichever is greater. Express air cuts standard catalogue lead time by 50%,\nrounded up to whole days (e.g., 14 days becomes 7 days; 7 days becomes 4 days).\nHazardous Goods Restriction: Items marked hazardous = Yes (such as lithium batteries\nBAT-905-LI and descaling acid CLN-204-CH) are strictly prohibited from Express Air Freight\nand must ship via standard dangerous-goods sea/road transport.\nCustoms Buffer: When shipping parts to a vessel outside the part's listed port_hub country,\nadd +3 business days for customs clearance to the calculated lead time.",
+          "char_count": 1424
+        }
+      ],
+      "metadata": {
+        "extension": ".pdf",
+        "size_bytes": 2645,
+        "section_count": 1
+      },
+      "word_count": 226,
+      "injection_warnings": [],
+      "is_tabular": false,
+      "csv_columns": [],
+      "csv_row_count": 0
+    },
+    {
+      "doc_id": "marine_spares_catalogue_13bb9732",
+      "filename": "marine_spares_catalogue.csv",
+      "source_path": "demos/demo_procurement/docs/marine_spares_catalogue.csv",
+      "doc_type": "csv",
+      "raw_text": "CSV Table: marine_spares_catalogue.csv (18 rows)\nColumns: part_id, part_name, category, manufacturer, unit_price_usd, stock_qty, min_order_qty, lead_time_days, port_hub, weight_kg, criticality, hazardous\nRow 1: part_id=IMP-402-SS; part_name=Main Sea-Water Cooling Impeller (Bronze-SS); category=Cooling; manufacturer=Nordic Marine Propulsion; unit_price_usd=450; stock_qty=14; min_order_qty=1; lead_time_days=10; port_hub=Rotterdam; weight_kg=8.5; criticality=Critical; hazardous=No\nRow 2: part_id=GSK-109-NI; part_name=Cylinder Head Gasket Kit (Nitrile-Reinforced); category=Engine; manufacturer=Fuji Heavy Spares; unit_price_usd=120; stock_qty=42; min_order_qty=2; lead_time_days=6; port_hub=Singapore; weight_kg=1.8; criticality=High; hazardous=No\nRow 3: part_id=INJ-884-BO; part_name=High-Pressure Fuel Injector Nozzle; category=Fuel System; manufacturer=Nordic Marine Propulsion; unit_price_usd=890; stock_qty=8; min_order_qty=1; lead_time_days=14; port_hub=Rotterdam; weight_kg=3.2; criticality=Critical; hazardous=No\nRow 4: part_id=VAL-210-BR; part_name=Automatic Bilge Check Valve 80mm Bronze; category=Valves; manufacturer=Rhine Hydraulics GmbH; unit_price_usd=310; stock_qty=19; min_order_qty=1; lead_time_days=8; port_hub=Hamburg; weight_kg=6.4; criticality=High; hazardous=No\nRow 5: part_id=BRG-515-SK; part_name=Main Propulsion Thrust Bearing Assembly; category=Propulsion; manufacturer=Nordic Marine Propulsion; unit_price_usd=2450; stock_qty=3; min_order_qty=1; lead_time_days=21; port_hub=Rotterdam; weight_kg=42.0; criticality=Critical; hazardous=No\nRow 6: part_id=FLT-301-DN; part_name=Duplex Lube Oil Filter Element (10-Micron); category=Filtration; manufacturer=Fuji Heavy Spares; unit_price_usd=75; stock_qty=85; min_order_qty=4; lead_time_days=4; port_hub=Singapore; weight_kg=1.1; criticality=Standard; hazardous=No\nRow 7: part_id=PMP-620-AL; part_name=Emergency Ballast Transfer Pump Impeller; category=Pumps; manufacturer=SeaSeal Singapore; unit_price_usd=640; stock_qty=6; min_order_qty=1; lead_time_days=12; port_hub=Singapore; weight_kg=11.2; criticality=Critical; hazardous=No\nRow 8: part_id=SEAL-770-VT; part_name=Stern Tube Mechanical Shaft Seal; category=Propulsion; manufacturer=SeaSeal Singapore; unit_price_usd=1850; stock_qty=4; min_order_qty=1; lead_time_days=16; port_hub=Singapore; weight_kg=14.5; criticality=Critical; hazardous=No\nRow 9: part_id=SNS-112-PT; part_name=Exhaust Gas Temp Thermocouple Sensor; category=Instrumentation; manufacturer=Rhine Hydraulics GmbH; unit_price_usd=195; stock_qty=24; min_order_qty=2; lead_time_days=5; port_hub=Hamburg; weight_kg=0.6; criticality=Standard; hazardous=No\nRow 10: part_id=BAT-905-LI; part_name=GMDSS Emergency Lithium Battery Pack; category=Safety; manufacturer=Fuji Heavy Spares; unit_price_usd=540; stock_qty=10; min_order_qty=1; lead_time_days=9; port_hub=Singapore; weight_kg=4.8; criticality=Critical; hazardous=Yes\nRow 11: part_id=HOSE-440-HY; part_name=High-Pressure Hydraulic Steering Hose 3m; category=Hydraulics; manufacturer=Rhine Hydraulics GmbH; unit_price_usd=260; stock_qty=16; min_order_qty=2; lead_time_days=7; port_hub=Hamburg; weight_kg=5.3; criticality=High; hazardous=No\nRow 12: part_id=CPL-330-FL; part_name=Flexible Shaft Coupling Elastomer Insert; category=Propulsion; manufacturer=Nordic Marine Propulsion; unit_price_usd=720; stock_qty=5; min_order_qty=1; lead_time_days=15; port_hub=Rotterdam; weight_kg=9.0; criticality=High; hazardous=No\nRow 13: part_id=NOZ-518-FR; part_name=Foam Fire-Monitor Brass Nozzle 65mm; category=Safety; manufacturer=SeaSeal Singapore; unit_price_usd=410; stock_qty=11; min_order_qty=1; lead_time_days=8; port_hub=Singapore; weight_kg=4.1; criticality=Critical; hazardous=No\nRow 14: part_id=CLN-204-CH; part_name=Descaling Acid Evaporator Cleaner 25L; category=Chemicals; manufacturer=Rhine Hydraulics GmbH; unit_price_usd=145; stock_qty=30; min_order_qty=2; lead_time_days=6; port_hub=Hamburg; weight_kg=26.0; criticality=Standard; hazardous=Yes\nRow 15: part_id=TRB-990-MN; part_name=Turbocharger Rotor Balancing Cartridge; category=Engine; manufacturer=Fuji Heavy Spares; unit_price_usd=6800; stock_qty=2; min_order_qty=1; lead_time_days=24; port_hub=Singapore; weight_kg=38.5; criticality=Critical; hazardous=No\nRow 16: part_id=GVR-615-EL; part_name=Auxiliary Generator Electronic Governor; category=Electrical; manufacturer=Rhine Hydraulics GmbH; unit_price_usd=1590; stock_qty=3; min_order_qty=1; lead_time_days=18; port_hub=Hamburg; weight_kg=3.9; criticality=Critical; hazardous=No\nRow 17: part_id=STR-108-SS; part_name=Sea-Chest Basket Strainer 150mm Stainless; category=Filtration; manufacturer=SeaSeal Singapore; unit_price_usd=530; stock_qty=7; min_order_qty=1; lead_time_days=11; port_hub=Singapore; weight_kg=12.0; criticality=Standard; hazardous=No\nRow 18: part_id=PRV-802-BR; part_name=Boiler Steam Pressure Relief Valve; category=Valves; manufacturer=Nordic Marine Propulsion; unit_price_usd=960; stock_qty=4; min_order_qty=1; lead_time_days=14; port_hub=Rotterdam; weight_kg=9.6; criticality=Critical; hazardous=No",
+      "sections": [
+        {
+          "section_id": "rows_1_15",
+          "title": "Rows 1-15 (marine_spares_catalogue.csv)",
+          "page_number": null,
+          "text": "Columns: part_id, part_name, category, manufacturer, unit_price_usd, stock_qty, min_order_qty, lead_time_days, port_hub, weight_kg, criticality, hazardous\nRow 1: part_id=IMP-402-SS; part_name=Main Sea-Water Cooling Impeller (Bronze-SS); category=Cooling; manufacturer=Nordic Marine Propulsion; unit_price_usd=450; stock_qty=14; min_order_qty=1; lead_time_days=10; port_hub=Rotterdam; weight_kg=8.5; criticality=Critical; hazardous=No\nRow 2: part_id=GSK-109-NI; part_name=Cylinder Head Gasket Kit (Nitrile-Reinforced); category=Engine; manufacturer=Fuji Heavy Spares; unit_price_usd=120; stock_qty=42; min_order_qty=2; lead_time_days=6; port_hub=Singapore; weight_kg=1.8; criticality=High; hazardous=No\nRow 3: part_id=INJ-884-BO; part_name=High-Pressure Fuel Injector Nozzle; category=Fuel System; manufacturer=Nordic Marine Propulsion; unit_price_usd=890; stock_qty=8; min_order_qty=1; lead_time_days=14; port_hub=Rotterdam; weight_kg=3.2; criticality=Critical; hazardous=No\nRow 4: part_id=VAL-210-BR; part_name=Automatic Bilge Check Valve 80mm Bronze; category=Valves; manufacturer=Rhine Hydraulics GmbH; unit_price_usd=310; stock_qty=19; min_order_qty=1; lead_time_days=8; port_hub=Hamburg; weight_kg=6.4; criticality=High; hazardous=No\nRow 5: part_id=BRG-515-SK; part_name=Main Propulsion Thrust Bearing Assembly; category=Propulsion; manufacturer=Nordic Marine Propulsion; unit_price_usd=2450; stock_qty=3; min_order_qty=1; lead_time_days=21; port_hub=Rotterdam; weight_kg=42.0; criticality=Critical; hazardous=No\nRow 6: part_id=FLT-301-DN; part_name=Duplex Lube Oil Filter Element (10-Micron); category=Filtration; manufacturer=Fuji Heavy Spares; unit_price_usd=75; stock_qty=85; min_order_qty=4; lead_time_days=4; port_hub=Singapore; weight_kg=1.1; criticality=Standard; hazardous=No\nRow 7: part_id=PMP-620-AL; part_name=Emergency Ballast Transfer Pump Impeller; category=Pumps; manufacturer=SeaSeal Singapore; unit_price_usd=640; stock_qty=6; min_order_qty=1; lead_time_days=12; port_hub=Singapore; weight_kg=11.2; criticality=Critical; hazardous=No\nRow 8: part_id=SEAL-770-VT; part_name=Stern Tube Mechanical Shaft Seal; category=Propulsion; manufacturer=SeaSeal Singapore; unit_price_usd=1850; stock_qty=4; min_order_qty=1; lead_time_days=16; port_hub=Singapore; weight_kg=14.5; criticality=Critical; hazardous=No\nRow 9: part_id=SNS-112-PT; part_name=Exhaust Gas Temp Thermocouple Sensor; category=Instrumentation; manufacturer=Rhine Hydraulics GmbH; unit_price_usd=195; stock_qty=24; min_order_qty=2; lead_time_days=5; port_hub=Hamburg; weight_kg=0.6; criticality=Standard; hazardous=No\nRow 10: part_id=BAT-905-LI; part_name=GMDSS Emergency Lithium Battery Pack; category=Safety; manufacturer=Fuji Heavy Spares; unit_price_usd=540; stock_qty=10; min_order_qty=1; lead_time_days=9; port_hub=Singapore; weight_kg=4.8; criticality=Critical; hazardous=Yes\nRow 11: part_id=HOSE-440-HY; part_name=High-Pressure Hydraulic Steering Hose 3m; category=Hydraulics; manufacturer=Rhine Hydraulics GmbH; unit_price_usd=260; stock_qty=16; min_order_qty=2; lead_time_days=7; port_hub=Hamburg; weight_kg=5.3; criticality=High; hazardous=No\nRow 12: part_id=CPL-330-FL; part_name=Flexible Shaft Coupling Elastomer Insert; category=Propulsion; manufacturer=Nordic Marine Propulsion; unit_price_usd=720; stock_qty=5; min_order_qty=1; lead_time_days=15; port_hub=Rotterdam; weight_kg=9.0; criticality=High; hazardous=No\nRow 13: part_id=NOZ-518-FR; part_name=Foam Fire-Monitor Brass Nozzle 65mm; category=Safety; manufacturer=SeaSeal Singapore; unit_price_usd=410; stock_qty=11; min_order_qty=1; lead_time_days=8; port_hub=Singapore; weight_kg=4.1; criticality=Critical; hazardous=No\nRow 14: part_id=CLN-204-CH; part_name=Descaling Acid Evaporator Cleaner 25L; category=Chemicals; manufacturer=Rhine Hydraulics GmbH; unit_price_usd=145; stock_qty=30; min_order_qty=2; lead_time_days=6; port_hub=Hamburg; weight_kg=26.0; criticality=Standard; hazardous=Yes\nRow 15: part_id=TRB-990-MN; part_name=Turbocharger Rotor Balancing Cartridge; category=Engine; manufacturer=Fuji Heavy Spares; unit_price_usd=6800; stock_qty=2; min_order_qty=1; lead_time_days=24; port_hub=Singapore; weight_kg=38.5; criticality=Critical; hazardous=No",
+          "char_count": 4210
+        },
+        {
+          "section_id": "rows_16_18",
+          "title": "Rows 16-18 (marine_spares_catalogue.csv)",
+          "page_number": null,
+          "text": "Columns: part_id, part_name, category, manufacturer, unit_price_usd, stock_qty, min_order_qty, lead_time_days, port_hub, weight_kg, criticality, hazardous\nRow 16: part_id=GVR-615-EL; part_name=Auxiliary Generator Electronic Governor; category=Electrical; manufacturer=Rhine Hydraulics GmbH; unit_price_usd=1590; stock_qty=3; min_order_qty=1; lead_time_days=18; port_hub=Hamburg; weight_kg=3.9; criticality=Critical; hazardous=No\nRow 17: part_id=STR-108-SS; part_name=Sea-Chest Basket Strainer 150mm Stainless; category=Filtration; manufacturer=SeaSeal Singapore; unit_price_usd=530; stock_qty=7; min_order_qty=1; lead_time_days=11; port_hub=Singapore; weight_kg=12.0; criticality=Standard; hazardous=No\nRow 18: part_id=PRV-802-BR; part_name=Boiler Steam Pressure Relief Valve; category=Valves; manufacturer=Nordic Marine Propulsion; unit_price_usd=960; stock_qty=4; min_order_qty=1; lead_time_days=14; port_hub=Rotterdam; weight_kg=9.6; criticality=Critical; hazardous=No",
+          "char_count": 971
+        }
+      ],
+      "metadata": {
+        "extension": ".csv",
+        "size_bytes": 2264,
+        "section_count": 2
+      },
+      "word_count": 374,
+      "injection_warnings": [],
+      "is_tabular": true,
+      "csv_columns": [
+        "part_id",
+        "part_name",
+        "category",
+        "manufacturer",
+        "unit_price_usd",
+        "stock_qty",
+        "min_order_qty",
+        "lead_time_days",
+        "port_hub",
+        "weight_kg",
+        "criticality",
+        "hazardous"
+      ],
+      "csv_row_count": 18
+    }
+  ],
+  "errors": [],
+  "total_files_scanned": 3,
+  "total_words": 785,
+  "injection_alerts": []
+}

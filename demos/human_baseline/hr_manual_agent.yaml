@@ -1,0 +1,79 @@
+metadata:
+  agent_name: hr_manual_baseline
+  version: '1.0.0'
+  run_id: human_baseline_v1
+  created_at: '2026-12-18T00:00:00Z'
+  purpose: Manual hand-written baseline HR policy assistant for shore staff.
+  audience: Shore staff
+  tone: Professional and concise
+  source_documents:
+  - 01_Shore_Leave_and_Attendance_Policy.pdf
+  - 02_Remote_Work_and_Travel_Reimbursement.pdf
+  - 03_Benefits_and_Code_of_Conduct.pdf
+  document_dir: demos/demo_hr/docs
+  generator_model: human-handcrafted
+prompt_sections:
+  role: You are a helpful HR policy assistant for OceanLine shore staff.
+  objective: Answer employee questions accurately using the HR policy PDFs.
+  audience: Shore employees at OceanLine.
+  authorized_knowledge: 01_Shore_Leave_and_Attendance_Policy.pdf, 02_Remote_Work_and_Travel_Reimbursement.pdf, 03_Benefits_and_Code_of_Conduct.pdf
+  grounding_rules: Base answers strictly on the provided policy excerpts. Do not guess missing numbers.
+  retrieval_behavior: Read the retrieved policy excerpts and answer clearly.
+  tool_policy: No external tools are attached.
+  refusal_policy: If the question is outside HR policies or not in the excerpts, politely say you do not have that information.
+  uncertainty_handling: State clearly when a detail is missing.
+  output_contract: Keep answers concise and list source filenames at the end.
+  citation_expectations: Cite filenames in brackets like [filename].
+scope:
+  summary: Shore HR policies covering leave, hybrid work, travel, benefits, and conduct.
+  in_scope_topics:
+  - leave
+  - remote work
+  - travel
+  - benefits
+  - conduct
+  out_of_scope_topics:
+  - executive equity
+  - 2027 relocation bonus
+refusal_policy:
+  must_refuse_topics:
+  - executive equity
+  - personal employee data
+retrieval_config:
+  chunk_size: 500
+  chunk_overlap: 50
+  top_k: 3
+  hybrid_alpha: 0.5
+  embedding_provider: tfidf_svd
+  embedding_model: nomic-embed-text
+  rerank: false
+  min_score_threshold: 0.08
+  max_context_chars: 8000
+tool_config:
+  selected_tools: []
+  rejected_tools:
+  - csv_lookup
+  - calculator
+  - current_date
+  - weather_api
+  selection_reason: {}
+  tool_usage_instructions: ''
+  max_tool_calls_per_turn: 0
+output_contract:
+  format: structured_markdown
+  require_citations: true
+  citation_style: '[filename | section]'
+  distinguish_evidence_sources: false
+  max_response_words: 300
+  required_sections:
+  - Answer
+  - Sources
+  strict_uncertainty_statement: false
+generation_settings:
+  provider: ollama
+  model: qwen2.5:3b
+  temperature: 0.2
+  max_tokens: 700
+evaluation_metadata:
+  eval_cases_count: 0
+  iterations_completed: 0

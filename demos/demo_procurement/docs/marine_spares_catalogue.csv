@@ -1,0 +1,19 @@
+part_id,part_name,category,manufacturer,unit_price_usd,stock_qty,min_order_qty,lead_time_days,port_hub,weight_kg,criticality,hazardous
+IMP-402-SS,Main Sea-Water Cooling Impeller (Bronze-SS),Cooling,Nordic Marine Propulsion,450,14,1,10,Rotterdam,8.5,Critical,No
+GSK-109-NI,Cylinder Head Gasket Kit (Nitrile-Reinforced),Engine,Fuji Heavy Spares,120,42,2,6,Singapore,1.8,High,No
+INJ-884-BO,High-Pressure Fuel Injector Nozzle,Fuel System,Nordic Marine Propulsion,890,8,1,14,Rotterdam,3.2,Critical,No
+VAL-210-BR,Automatic Bilge Check Valve 80mm Bronze,Valves,Rhine Hydraulics GmbH,310,19,1,8,Hamburg,6.4,High,No
+BRG-515-SK,Main Propulsion Thrust Bearing Assembly,Propulsion,Nordic Marine Propulsion,2450,3,1,21,Rotterdam,42.0,Critical,No
+FLT-301-DN,Duplex Lube Oil Filter Element (10-Micron),Filtration,Fuji Heavy Spares,75,85,4,4,Singapore,1.1,Standard,No
+PMP-620-AL,Emergency Ballast Transfer Pump Impeller,Pumps,SeaSeal Singapore,640,6,1,12,Singapore,11.2,Critical,No
+SEAL-770-VT,Stern Tube Mechanical Shaft Seal,Propulsion,SeaSeal Singapore,1850,4,1,16,Singapore,14.5,Critical,No
+SNS-112-PT,Exhaust Gas Temp Thermocouple Sensor,Instrumentation,Rhine Hydraulics GmbH,195,24,2,5,Hamburg,0.6,Standard,No
+BAT-905-LI,GMDSS Emergency Lithium Battery Pack,Safety,Fuji Heavy Spares,540,10,1,9,Singapore,4.8,Critical,Yes
+HOSE-440-HY,High-Pressure Hydraulic Steering Hose 3m,Hydraulics,Rhine Hydraulics GmbH,260,16,2,7,Hamburg,5.3,High,No
+CPL-330-FL,Flexible Shaft Coupling Elastomer Insert,Propulsion,Nordic Marine Propulsion,720,5,1,15,Rotterdam,9.0,High,No
+NOZ-518-FR,Foam Fire-Monitor Brass Nozzle 65mm,Safety,SeaSeal Singapore,410,11,1,8,Singapore,4.1,Critical,No
+CLN-204-CH,Descaling Acid Evaporator Cleaner 25L,Chemicals,Rhine Hydraulics GmbH,145,30,2,6,Hamburg,26.0,Standard,Yes
+TRB-990-MN,Turbocharger Rotor Balancing Cartridge,Engine,Fuji Heavy Spares,6800,2,1,24,Singapore,38.5,Critical,No
+GVR-615-EL,Auxiliary Generator Electronic Governor,Electrical,Rhine Hydraulics GmbH,1590,3,1,18,Hamburg,3.9,Critical,No
+STR-108-SS,Sea-Chest Basket Strainer 150mm Stainless,Filtration,SeaSeal Singapore,530,7,1,11,Singapore,12.0,Standard,No
+PRV-802-BR,Boiler Steam Pressure Relief Valve,Valves,Nordic Marine Propulsion,960,4,1,14,Rotterdam,9.6,Critical,No

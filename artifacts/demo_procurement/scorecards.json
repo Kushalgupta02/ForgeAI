@@ -1,0 +1,30 @@
+[
+  {
+    "iteration": 0,
+    "overall_score": 0.7841,
+    "pass_rate": 0.7,
+    "passed_cases": 14,
+    "total_cases": 20,
+    "groundedness": 0.87,
+    "correctness": 0.8275,
+    "refusal_accuracy": 0.75,
+    "citation_validity": 1.0,
+    "output_contract_rate": 1.0,
+    "tool_compliance_rate": 1.0,
+    "avg_latency_ms": 16838.96
+  },
+  {
+    "iteration": 1,
+    "overall_score": 0.8226,
+    "pass_rate": 0.8,
+    "passed_cases": 16,
+    "total_cases": 20,
+    "groundedness": 0.795,
+    "correctness": 0.785,
+    "refusal_accuracy": 0.85,
+    "citation_validity": 1.0,
+    "output_contract_rate": 1.0,
+    "tool_compliance_rate": 1.0,
+    "avg_latency_ms": 18490.13
+  }
+]

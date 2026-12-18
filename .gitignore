@@ -1,0 +1,38 @@
+# Environment & Secrets
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Python / Virtualenvs
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / Build artifacts
+node_modules/
+.next/
+dist/
+build/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Runtime / Temporary files (preserve committed OceanAI demo artifacts)
+artifacts/runs/
+artifacts/tmp/
+*.tmp
+*.log
+!artifacts/demo_hr/run.log
+!artifacts/demo_procurement/run.log

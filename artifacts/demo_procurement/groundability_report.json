@@ -1,0 +1,155 @@
+{
+  "overall_status": "PARTIALLY_GROUNDED",
+  "overall_groundability_score": 0.9,
+  "assessments": [
+    {
+      "requirement_id": "req_1",
+      "requested_capability": "I need a marine ship-spare procurement assistant for fleet buyers that looks up part pricing",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "supporting_tools": [
+        "csv_lookup"
+      ],
+      "explanation": "Supported by retrieved document evidence and tool(s) csv_lookup",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_2",
+      "requested_capability": "stock quantities",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "marine_spares_catalogue.csv"
+      ],
+      "supporting_tools": [
+        "csv_lookup"
+      ],
+      "explanation": "Supported by retrieved document evidence and tool(s) csv_lookup",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_3",
+      "requested_capability": "lead times from the spares catalogue CSV",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "supporting_tools": [
+        "csv_lookup"
+      ],
+      "explanation": "Supported by retrieved document evidence and tool(s) csv_lookup",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_4",
+      "requested_capability": "applies approved supplier discounts",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "01_Approved_Supplier_Directory.pdf",
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "supporting_tools": [
+        "calculator"
+      ],
+      "explanation": "Supported by retrieved document evidence and tool(s) calculator",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_5",
+      "requested_capability": "freight/approval policies from the supplier PDFs",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "supporting_tools": [],
+      "explanation": "Supported by retrieved document evidence",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_6",
+      "requested_capability": "calculates exact order quotes",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "02_Procurement_and_Freight_Policy.pdf",
+        "marine_spares_catalogue.csv"
+      ],
+      "supporting_tools": [
+        "calculator"
+      ],
+      "explanation": "Supported by retrieved document evidence and tool(s) calculator",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_7",
+      "requested_capability": "delivery lead times",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "supporting_tools": [],
+      "explanation": "Supported by retrieved document evidence",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_8",
+      "requested_capability": "also retrieves live AIS vessel GPS coordinates",
+      "support_level": "UNSUPPORTED",
+      "supporting_sources": [],
+      "supporting_tools": [],
+      "explanation": "No sufficient evidence found in provided documents or registry tools.",
+      "missing_source_or_gap": "Missing source documentation or tool for: also retrieves live AIS vessel GPS coordinates",
+      "scope_action": "refuse_gap"
+    },
+    {
+      "requirement_id": "req_9",
+      "requested_capability": "Part pricing from the provided CSV file",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "supporting_tools": [
+        "csv_lookup"
+      ],
+      "explanation": "Supported by retrieved document evidence and tool(s) csv_lookup",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_10",
+      "requested_capability": "Stock quantities of parts available in stock",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "supporting_tools": [
+        "csv_lookup"
+      ],
+      "explanation": "Supported by retrieved document evidence and tool(s) csv_lookup",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    }
+  ],
+  "supported_count": 9,
+  "partially_supported_count": 0,
+  "unsupported_count": 1,
+  "flagged_gaps": [
+    "Missing source documentation or tool for: also retrieves live AIS vessel GPS coordinates"
+  ],
+  "refined_scope_notes": [
+    "Exclude/refuse 'also retrieves live AIS vessel GPS coordinates' — missing source: Missing source documentation or tool for: also retrieves live AIS vessel GPS coordinates."
+  ],
+  "can_proceed": true,
+  "blocking_reason": null
+}

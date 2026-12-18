@@ -1,0 +1,124 @@
+{
+  "corpus_summary": "The documents cover supplier directories, procurement and freight policies, and a marine spares catalogue. They provide details on approved suppliers, volume discounts, warranties, compliance requirements, purchase order approval thresholds, freight surcharges, hazardous goods restrictions, and part information including prices, quantities, lead times, criticality ratings, and port hubs.",
+  "total_documents": 3,
+  "total_words": 785,
+  "detected_types": {
+    "pdf": 2,
+    "csv": 1
+  },
+  "documents": [
+    {
+      "doc_id": "01_approved_supplier_directory_1bcfe6dc",
+      "filename": "01_Approved_Supplier_Directory.pdf",
+      "doc_type": "pdf",
+      "word_count": 185,
+      "major_topics": [
+        "Authorized Suppliers",
+        "Payment Terms"
+      ],
+      "entities": [
+        "Nordic Marine Propulsion (Rotterdam Hub)",
+        "Fuji Heavy Spares (Singapore Hub)",
+        "Rhine Hydraulics GmbH (Hamburg Hub)",
+        "SeaSeal Singapore (Singapore Hub)"
+      ],
+      "useful_sections": [
+        "Page 1"
+      ],
+      "available_knowledge": "This document lists approved suppliers for marine spare parts and their respective payment terms.",
+      "potential_gaps": [
+        "Detailed information on specific part models, such as technical specifications or performance data",
+        "Supplier contact details not provided"
+      ],
+      "is_tabular": false,
+      "csv_columns": []
+    },
+    {
+      "doc_id": "02_procurement_and_freight_policy_9fcf3304",
+      "filename": "02_Procurement_and_Freight_Policy.pdf",
+      "doc_type": "pdf",
+      "word_count": 226,
+      "major_topics": [
+        "Purchase Order Approval Thresholds",
+        "Freight Surcharges"
+      ],
+      "entities": [
+        "OceanLine Fleet Procurement (Port Buyer, Chief Engineer, Fleet Procurement Manager, Technical Director)"
+      ],
+      "useful_sections": [
+        "Page 1"
+      ],
+      "available_knowledge": "This document outlines the procurement and freight policy for OceanLine Fleet including approval thresholds and surcharges.",
+      "potential_gaps": [
+        "Specific examples of Tier 1, Tier 2, and Tier 3 purchase orders",
+        "Details on how to calculate lead times"
+      ],
+      "is_tabular": false,
+      "csv_columns": []
+    },
+    {
+      "doc_id": "marine_spares_catalogue_13bb9732",
+      "filename": "marine_spares_catalogue.csv",
+      "doc_type": "csv",
+      "word_count": 374,
+      "major_topics": [
+        "Marine Spares Catalogue"
+      ],
+      "entities": [
+        "Nordic Marine Propulsion (Main Sea-Water Cooling Impeller, High-Pressure Fuel Injector Nozzle)",
+        "Fuji Heavy Spares (Cylinder Head Gasket Kit, Duplex Lube Oil Filter Element)",
+        "Rhine Hydraulics GmbH (Automatic Bilge Check Valve 80mm Bronze)",
+        "SeaSeal Singapore (Emergency Ballast Transfer Pump Impeller)"
+      ],
+      "useful_sections": [
+        "Rows 1-15 (marine_spares_catalogue.csv)",
+        "Rows 16-18 (marine_spares_catalogue.csv)"
+      ],
+      "available_knowledge": "This document provides a catalogue of marine spares including part names, categories, manufacturers, unit prices, quantities in stock, minimum order quantities, lead times, port hubs, and criticality ratings.",
+      "potential_gaps": [
+        "Detailed technical specifications for each spare",
+        "Supplier contact information"
+      ],
+      "is_tabular": true,
+      "csv_columns": [
+        "part_id",
+        "part_name",
+        "category",
+        "manufacturer",
+        "unit_price_usd",
+        "stock_qty",
+        "min_order_qty",
+        "lead_time_days",
+        "port_hub",
+        "weight_kg",
+        "criticality",
+        "hazardous"
+      ]
+    }
+  ],
+  "corpus_topics": [
+    "Authorized Suppliers",
+    "Payment Terms",
+    "Purchase Order Approval Thresholds",
+    "Freight Surcharges",
+    "Marine Spares Catalogue"
+  ],
+  "corpus_entities": [
+    "Nordic Marine Propulsion (Rotterdam Hub)",
+    "Fuji Heavy Spares (Singapore Hub)",
+    "Rhine Hydraulics GmbH (Hamburg Hub)",
+    "SeaSeal Singapore (Singapore Hub)",
+    "OceanLine Fleet Procurement (Port Buyer, Chief Engineer, Fleet Procurement Manager, Technical Director)",
+    "Nordic Marine Propulsion (Main Sea-Water Cooling Impeller, High-Pressure Fuel Injector Nozzle)",
+    "Fuji Heavy Spares (Cylinder Head Gasket Kit, Duplex Lube Oil Filter Element)",
+    "Rhine Hydraulics GmbH (Automatic Bilge Check Valve 80mm Bronze)",
+    "SeaSeal Singapore (Emergency Ballast Transfer Pump Impeller)"
+  ],
+  "tabular_files": [
+    "marine_spares_catalogue.csv"
+  ],
+  "known_gaps": [
+    "No specific examples of purchase orders or supplier quotes provided",
+    "Information on how to calculate volume discounts not detailed"
+  ]
+}

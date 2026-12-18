@@ -1,0 +1,16 @@
+[
+  {
+    "iteration": 0,
+    "overall_score": 0.8818,
+    "pass_rate": 0.9,
+    "passed_cases": 18,
+    "total_cases": 20,
+    "groundedness": 0.875,
+    "correctness": 0.9,
+    "refusal_accuracy": 0.9,
+    "citation_validity": 1.0,
+    "output_contract_rate": 1.0,
+    "tool_compliance_rate": 1.0,
+    "avg_latency_ms": 10278.48
+  }
+]

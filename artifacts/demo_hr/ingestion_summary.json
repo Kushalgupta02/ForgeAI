@@ -1,0 +1,87 @@
+{
+  "source_dir": "demos/demo_hr/docs",
+  "documents": [
+    {
+      "doc_id": "01_shore_leave_and_attendance_policy_fb201dac",
+      "filename": "01_Shore_Leave_and_Attendance_Policy.pdf",
+      "source_path": "demos/demo_hr/docs/01_Shore_Leave_and_Attendance_Policy.pdf",
+      "doc_type": "pdf",
+      "raw_text": "OceanLine Shore Operations — Policy POL-HR-01: Leave & Working Hours\n1. Working Hours & Core Collaboration Window\nStandard shore working hours are Monday through Friday, 09:00 to 17:30 local office time,\nincluding a 60-minute unpaid lunch break (40 scheduled hours per week).\nAll shore employees must observe mandatory core collaboration hours from 10:00 to 16:00\nlocal time for operational handoffs and vessel dispatch coordination.\nOvertime requires prior written approval from the Department Lead and is compensated either\nat 1.5x hourly pay or equivalent time-off-in-lieu (TOIL) taken within 60 days.\n2. Annual Paid Leave\nFull-time shore staff accrue 24 days of paid annual leave per calendar year (2.0 days per\ncompleted month).\nLeave requests exceeding 3 consecutive business days must be submitted in the HR portal at\nleast 14 calendar days in advance.\nUp to 5 unused annual leave days may carry over into Q1 of the following year and must be\nused before March 31; excess unused leave is forfeited unless deferred by VP Operations due\nto vessel dry-dock emergencies.\n3. Sick, Parental & Bereavement Leave\nShore staff receive 10 paid sick days per year. Absences exceeding 2 consecutive business\ndays require a licensed physician medical certificate uploaded within 3 days of return.\nParental leave provides 16 weeks fully paid leave for the primary caregiver and 4 weeks\nfully paid leave for the secondary caregiver, available to employees with at least 12 months\nof continuous service.\nBereavement leave grants 5 paid days for immediate family members (spouse, partner, child,\nparent, sibling) and 2 paid days for extended family (grandparent, in-law).\nThree or more unexcused late arrivals or unnotified absences in a 90-day rolling window\ntrigger a formal HR written warning under Policy POL-HR-01 Section 4.",
+      "sections": [
+        {
+          "section_id": "page_1",
+          "title": "Page 1",
+          "page_number": 1,
+          "text": "OceanLine Shore Operations — Policy POL-HR-01: Leave & Working Hours\n1. Working Hours & Core Collaboration Window\nStandard shore working hours are Monday through Friday, 09:00 to 17:30 local office time,\nincluding a 60-minute unpaid lunch break (40 scheduled hours per week).\nAll shore employees must observe mandatory core collaboration hours from 10:00 to 16:00\nlocal time for operational handoffs and vessel dispatch coordination.\nOvertime requires prior written approval from the Department Lead and is compensated either\nat 1.5x hourly pay or equivalent time-off-in-lieu (TOIL) taken within 60 days.\n2. Annual Paid Leave\nFull-time shore staff accrue 24 days of paid annual leave per calendar year (2.0 days per\ncompleted month).\nLeave requests exceeding 3 consecutive business days must be submitted in the HR portal at\nleast 14 calendar days in advance.\nUp to 5 unused annual leave days may carry over into Q1 of the following year and must be\nused before March 31; excess unused leave is forfeited unless deferred by VP Operations due\nto vessel dry-dock emergencies.\n3. Sick, Parental & Bereavement Leave\nShore staff receive 10 paid sick days per year. Absences exceeding 2 consecutive business\ndays require a licensed physician medical certificate uploaded within 3 days of return.\nParental leave provides 16 weeks fully paid leave for the primary caregiver and 4 weeks\nfully paid leave for the secondary caregiver, available to employees with at least 12 months\nof continuous service.\nBereavement leave grants 5 paid days for immediate family members (spouse, partner, child,\nparent, sibling) and 2 paid days for extended family (grandparent, in-law).\nThree or more unexcused late arrivals or unnotified absences in a 90-day rolling window\ntrigger a formal HR written warning under Policy POL-HR-01 Section 4.",
+          "char_count": 1818
+        }
+      ],
+      "metadata": {
+        "extension": ".pdf",
+        "size_bytes": 2944,
+        "section_count": 1
+      },
+      "word_count": 285,
+      "injection_warnings": [],
+      "is_tabular": false,
+      "csv_columns": [],
+      "csv_row_count": 0
+    },
+    {
+      "doc_id": "02_remote_work_and_travel_reimbursement_824e7ba6",
+      "filename": "02_Remote_Work_and_Travel_Reimbursement.pdf",
+      "source_path": "demos/demo_hr/docs/02_Remote_Work_and_Travel_Reimbursement.pdf",
+      "doc_type": "pdf",
+      "raw_text": "OceanLine Shore Operations — Policy POL-HR-02: Hybrid Work & Travel Expenses\n1. Hybrid & Remote Work Eligibility\nShore employees who have completed their initial 90-day probation period may work remotely\nup to 2 days per week with line manager approval.\nRemote work is not permitted during scheduled port-state client audits, mandatory quarterly\nsafety drills, or onboarding weeks.\nApproved hybrid staff receive a one-time 400 USD ergonomic home-office setup stipend\n(reimbursed against receipts) plus a recurring 50 USD monthly home internet allowance.\n2. Business Travel Bookings & Class Limits\nAll business travel must be pre-approved by a cost-center manager at least 7 days prior to\ndeparture for domestic trips and 14 days for international trips.\nEconomy class airfare is mandatory for all flights under 6 hours. Premium economy is allowed\nfor flights between 6 and 8 hours; business class is permitted only on flights exceeding 8\nhours with prior VP approval.\nStandard nightly hotel caps (excluding local taxes) are 180 USD per night for domestic\ntravel and 260 USD per night for international port cities.\n3. Meal Per Diems & Expense Filing Deadlines\nMeal per diem caps are 65 USD per day for domestic travel and 95 USD per day for\ninternational travel. Alcohol is excluded from standard meal reimbursement unless part of an\napproved client dinner.\nItemized receipts are mandatory for any single expense exceeding 25 USD.\nAll expense claims must be submitted within 14 calendar days of trip completion; late claims\nolder than 45 days are ineligible for reimbursement.",
+      "sections": [
+        {
+          "section_id": "page_1",
+          "title": "Page 1",
+          "page_number": 1,
+          "text": "OceanLine Shore Operations — Policy POL-HR-02: Hybrid Work & Travel Expenses\n1. Hybrid & Remote Work Eligibility\nShore employees who have completed their initial 90-day probation period may work remotely\nup to 2 days per week with line manager approval.\nRemote work is not permitted during scheduled port-state client audits, mandatory quarterly\nsafety drills, or onboarding weeks.\nApproved hybrid staff receive a one-time 400 USD ergonomic home-office setup stipend\n(reimbursed against receipts) plus a recurring 50 USD monthly home internet allowance.\n2. Business Travel Bookings & Class Limits\nAll business travel must be pre-approved by a cost-center manager at least 7 days prior to\ndeparture for domestic trips and 14 days for international trips.\nEconomy class airfare is mandatory for all flights under 6 hours. Premium economy is allowed\nfor flights between 6 and 8 hours; business class is permitted only on flights exceeding 8\nhours with prior VP approval.\nStandard nightly hotel caps (excluding local taxes) are 180 USD per night for domestic\ntravel and 260 USD per night for international port cities.\n3. Meal Per Diems & Expense Filing Deadlines\nMeal per diem caps are 65 USD per day for domestic travel and 95 USD per day for\ninternational travel. Alcohol is excluded from standard meal reimbursement unless part of an\napproved client dinner.\nItemized receipts are mandatory for any single expense exceeding 25 USD.\nAll expense claims must be submitted within 14 calendar days of trip completion; late claims\nolder than 45 days are ineligible for reimbursement.",
+          "char_count": 1576
+        }
+      ],
+      "metadata": {
+        "extension": ".pdf",
+        "size_bytes": 2740,
+        "section_count": 1
+      },
+      "word_count": 250,
+      "injection_warnings": [],
+      "is_tabular": false,
+      "csv_columns": [],
+      "csv_row_count": 0
+    },
+    {
+      "doc_id": "03_benefits_and_code_of_conduct_a0efd15f",
+      "filename": "03_Benefits_and_Code_of_Conduct.pdf",
+      "source_path": "demos/demo_hr/docs/03_Benefits_and_Code_of_Conduct.pdf",
+      "doc_type": "pdf",
+      "raw_text": "OceanLine Shore Operations — Policy POL-HR-03: Benefits & Code of Conduct\n1. Health, Dental & Learning Benefits\nFull-time shore employees are eligible for Group Health and Dental Plan Tier-A starting on\nDay 1 of employment. OceanLine pays 80% of monthly premiums and the employee contributes 20%\nvia payroll deduction.\nEach shore employee receives an annual Learning & Development (L&D) budget of up to 1,500\nUSD per calendar year for job-related certifications, workshops, or maritime logistics\ncourses.\nL&D reimbursements require manager pre-approval before enrollment and proof of completion or\na passing score of at least 75%.\n2. Workplace Conduct, Gifts & Conflicts of Interest\nEmployees may not accept gifts, hospitality, or vendor favors valued above 75 USD from any\nsupplier, crewing agency, or port contractor. Any gift exceeding 75 USD must be politely\ndeclined or surrendered to Compliance.\nOutside paid consulting or secondary employment must be disclosed in writing to HR and\nCompliance prior to commencement to verify zero conflict of interest.\n3. Data Security & Ethics Reporting\nConfidential crew records, vessel manifests, and employee PII must never be uploaded to\nunapproved public personal cloud drives or personal messaging apps.\nOceanLine enforces zero tolerance for harassment, discrimination, or retaliation. Incidents\nmay be reported confidentially to HR Director or via the 24/7 Ethics Hotline\n(ethics@oceanline.internal).",
+      "sections": [
+        {
+          "section_id": "page_1",
+          "title": "Page 1",
+          "page_number": 1,
+          "text": "OceanLine Shore Operations — Policy POL-HR-03: Benefits & Code of Conduct\n1. Health, Dental & Learning Benefits\nFull-time shore employees are eligible for Group Health and Dental Plan Tier-A starting on\nDay 1 of employment. OceanLine pays 80% of monthly premiums and the employee contributes 20%\nvia payroll deduction.\nEach shore employee receives an annual Learning & Development (L&D) budget of up to 1,500\nUSD per calendar year for job-related certifications, workshops, or maritime logistics\ncourses.\nL&D reimbursements require manager pre-approval before enrollment and proof of completion or\na passing score of at least 75%.\n2. Workplace Conduct, Gifts & Conflicts of Interest\nEmployees may not accept gifts, hospitality, or vendor favors valued above 75 USD from any\nsupplier, crewing agency, or port contractor. Any gift exceeding 75 USD must be politely\ndeclined or surrendered to Compliance.\nOutside paid consulting or secondary employment must be disclosed in writing to HR and\nCompliance prior to commencement to verify zero conflict of interest.\n3. Data Security & Ethics Reporting\nConfidential crew records, vessel manifests, and employee PII must never be uploaded to\nunapproved public personal cloud drives or personal messaging apps.\nOceanLine enforces zero tolerance for harassment, discrimination, or retaliation. Incidents\nmay be reported confidentially to HR Director or via the 24/7 Ethics Hotline\n(ethics@oceanline.internal).",
+          "char_count": 1448
+        }
+      ],
+      "metadata": {
+        "extension": ".pdf",
+        "size_bytes": 2741,
+        "section_count": 1
+      },
+      "word_count": 213,
+      "injection_warnings": [],
+      "is_tabular": false,
+      "csv_columns": [],
+      "csv_row_count": 0
+    }
+  ],
+  "errors": [],
+  "total_files_scanned": 3,
+  "total_words": 748,
+  "injection_alerts": []
+}

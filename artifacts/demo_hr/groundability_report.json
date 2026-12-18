@@ -1,0 +1,135 @@
+{
+  "overall_status": "PARTIALLY_GROUNDED",
+  "overall_groundability_score": 0.8,
+  "assessments": [
+    {
+      "requirement_id": "req_1",
+      "requested_capability": "answers HR policy questions for shore staff covering leave entitlements",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "supporting_tools": [],
+      "explanation": "Supported by retrieved document evidence",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_2",
+      "requested_capability": "working hours",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf",
+        "02_Remote_Work_and_Travel_Reimbursement.pdf"
+      ],
+      "supporting_tools": [],
+      "explanation": "Supported by retrieved document evidence",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_3",
+      "requested_capability": "hybrid remote work",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "02_Remote_Work_and_Travel_Reimbursement.pdf"
+      ],
+      "supporting_tools": [],
+      "explanation": "Supported by retrieved document evidence",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_4",
+      "requested_capability": "travel reimbursement",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "02_Remote_Work_and_Travel_Reimbursement.pdf"
+      ],
+      "supporting_tools": [],
+      "explanation": "Supported by retrieved document evidence",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_5",
+      "requested_capability": "employee benefits",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "supporting_tools": [],
+      "explanation": "Supported by retrieved document evidence",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_6",
+      "requested_capability": "workplace conduct",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "supporting_tools": [],
+      "explanation": "Supported by retrieved document evidence",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_7",
+      "requested_capability": "also answers executive equity vesting schedules",
+      "support_level": "UNSUPPORTED",
+      "supporting_sources": [],
+      "supporting_tools": [],
+      "explanation": "No sufficient evidence found in provided documents or registry tools.",
+      "missing_source_or_gap": "Missing source documentation or tool for: also answers executive equity vesting schedules",
+      "scope_action": "refuse_gap"
+    },
+    {
+      "requirement_id": "req_8",
+      "requested_capability": "2027 relocation bonus formulas",
+      "support_level": "UNSUPPORTED",
+      "supporting_sources": [],
+      "supporting_tools": [],
+      "explanation": "No sufficient evidence found in provided documents or registry tools.",
+      "missing_source_or_gap": "Missing source documentation or tool for: 2027 relocation bonus formulas",
+      "scope_action": "refuse_gap"
+    },
+    {
+      "requirement_id": "req_9",
+      "requested_capability": "types of paid leave (e.g., annual, sick, parental, bereavement)",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "supporting_tools": [],
+      "explanation": "Supported by retrieved document evidence",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    },
+    {
+      "requirement_id": "req_10",
+      "requested_capability": "remote work eligibility",
+      "support_level": "SUPPORTED",
+      "supporting_sources": [
+        "02_Remote_Work_and_Travel_Reimbursement.pdf"
+      ],
+      "supporting_tools": [],
+      "explanation": "Supported by retrieved document evidence",
+      "missing_source_or_gap": null,
+      "scope_action": "keep"
+    }
+  ],
+  "supported_count": 8,
+  "partially_supported_count": 0,
+  "unsupported_count": 2,
+  "flagged_gaps": [
+    "Missing source documentation or tool for: also answers executive equity vesting schedules",
+    "Missing source documentation or tool for: 2027 relocation bonus formulas"
+  ],
+  "refined_scope_notes": [
+    "Exclude/refuse 'also answers executive equity vesting schedules' — missing source: Missing source documentation or tool for: also answers executive equity vesting schedules."
+  ],
+  "can_proceed": true,
+  "blocking_reason": null
+}

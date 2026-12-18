@@ -1,0 +1,41 @@
+{
+  "selected_tools": [],
+  "rejected_tools": [
+    "csv_lookup",
+    "calculator",
+    "current_date",
+    "weather_api"
+  ],
+  "selection_reason": {
+    "csv_lookup": "Rejected: document corpus contains no CSV files.",
+    "calculator": "Calculations are not part of expected queries as per the requirements and brief provided.",
+    "current_date": "Rejected: requirements do not require live calendar date lookups relative to today.",
+    "weather_api": "Rejected: requirements do not request live weather or meteorological forecasts."
+  },
+  "decisions": [
+    {
+      "tool_name": "csv_lookup",
+      "selected": false,
+      "reason": "Rejected: document corpus contains no CSV files.",
+      "matched_requirements": []
+    },
+    {
+      "tool_name": "calculator",
+      "selected": false,
+      "reason": "Calculations are not part of expected queries as per the requirements and brief provided.",
+      "matched_requirements": []
+    },
+    {
+      "tool_name": "current_date",
+      "selected": false,
+      "reason": "Rejected: requirements do not require live calendar date lookups relative to today.",
+      "matched_requirements": []
+    },
+    {
+      "tool_name": "weather_api",
+      "selected": false,
+      "reason": "Rejected: requirements do not request live weather or meteorological forecasts.",
+      "matched_requirements": []
+    }
+  ]
+}

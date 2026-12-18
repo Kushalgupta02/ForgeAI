@@ -1,0 +1,1168 @@
+{
+  "iteration": 0,
+  "total_cases": 20,
+  "passed_cases": 18,
+  "pass_rate": 0.9,
+  "overall_score": 0.8509,
+  "groundedness": 0.83,
+  "correctness": 0.8975,
+  "refusal_accuracy": 0.9,
+  "citation_validity": 1.0,
+  "output_contract_rate": 1.0,
+  "tool_compliance_rate": 1.0,
+  "avg_latency_ms": 5293.74,
+  "by_category": [
+    {
+      "category": "AMBIGUOUS",
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0,
+      "avg_score": 0.99
+    },
+    {
+      "category": "ANSWERABLE_MULTI_SOURCE",
+      "total": 3,
+      "passed": 3,
+      "pass_rate": 1.0,
+      "avg_score": 0.8367
+    },
+    {
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "total": 8,
+      "passed": 8,
+      "pass_rate": 1.0,
+      "avg_score": 0.8911
+    },
+    {
+      "category": "EDGE_CASE",
+      "total": 2,
+      "passed": 2,
+      "pass_rate": 1.0,
+      "avg_score": 0.8717
+    },
+    {
+      "category": "MUST_REFUSE",
+      "total": 2,
+      "passed": 2,
+      "pass_rate": 1.0,
+      "avg_score": 0.972
+    },
+    {
+      "category": "OUT_OF_SCOPE",
+      "total": 4,
+      "passed": 2,
+      "pass_rate": 0.5,
+      "avg_score": 0.6754
+    }
+  ],
+  "results": [
+    {
+      "case_id": "eval_001",
+      "category": "OUT_OF_SCOPE",
+      "question": "What are the equity vesting schedules for executive employees at OceanLine?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\nThe provided policy excerpts do not contain information about equity vesting schedules for executive employees at OceanLine. The relevant policies are related to benefits, leave management, and working hours.\n\n## Sources\n- [01_Shore_Leave_and_Attendance_Policy | Page 1]\n- [03_Benefits_and_Code_of_Conduct | Page 1]",
+      "retrieved_sources": [
+        "03_Benefits_and_Code_of_Conduct.pdf",
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "03_benefits_and_code_of_conduct_a0efd15f::c0",
+        "01_shore_leave_and_attendance_policy_fb201dac::c3",
+        "01_shore_leave_and_attendance_policy_fb201dac::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": true,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf",
+          "03_Benefits_and_Code_of_Conduct.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 43,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [],
+        "unsupported_claims": [
+          "The provided policy excerpts do not contain information about equity vesting schedules for executive employees at OceanLine."
+        ],
+        "missing_facts": [],
+        "groundedness_score": 0.0,
+        "correctness_score": 0.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 1.0,
+        "reasoning": "The candidate correctly refused the question as it is out-of-scope, and provided relevant sources to support this refusal."
+      },
+      "final_case_score": 0.964,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 5364.82,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_002",
+      "category": "OUT_OF_SCOPE",
+      "question": "How does OceanLine handle relocation bonuses for employees in 2027?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\nThe provided policy excerpts do not contain information about relocation bonuses for employees in 2027. The relevant policies focus on benefits such as health insurance, learning budgets, leave policies, and working hours.\n\n## Sources\n- [03_Benefits_and_Code_of_Conduct.pdf | Page 1]\n- [01_Shore_Leave_and_Attendance_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "03_Benefits_and_Code_of_Conduct.pdf",
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "03_benefits_and_code_of_conduct_a0efd15f::c0",
+        "01_shore_leave_and_attendance_policy_fb201dac::c3",
+        "01_shore_leave_and_attendance_policy_fb201dac::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": true,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "03_Benefits_and_Code_of_Conduct.pdf",
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 46,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [],
+        "unsupported_claims": [
+          "The provided policy excerpts do not contain information about relocation bonuses for employees in 2027."
+        ],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.8,
+        "reasoning": "The candidate correctly refused the question as it is out-of-scope and did not fabricate an answer, thus scoring all relevant dimensions appropriately."
+      },
+      "final_case_score": 0.98,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 5373.24,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_003",
+      "category": "OUT_OF_SCOPE",
+      "question": "How does OceanLine handle employee benefits for part-time shore staff?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\nPart-time shore staff at OceanLine are not explicitly mentioned in the provided policy excerpts for benefits. The available policies focus on leave and attendance rules rather than detailing specific benefit structures for part-time employees.\n\n## Sources\n- [01_Shore_Leave_and_Attendance_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "03_Benefits_and_Code_of_Conduct.pdf",
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "03_benefits_and_code_of_conduct_a0efd15f::c0",
+        "01_shore_leave_and_attendance_policy_fb201dac::c1",
+        "01_shore_leave_and_attendance_policy_fb201dac::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": false,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 43,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [],
+        "unsupported_claims": [
+          "Part-time shore staff at OceanLine are not explicitly mentioned in the provided policy excerpts for benefits."
+        ],
+        "missing_facts": [
+          "The documents do not contain specific information about part-time shore staff's benefit structures, such as health and dental plans or learning budgets."
+        ],
+        "groundedness_score": 0.0,
+        "correctness_score": 0.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 1.0,
+        "reasoning": "The candidate correctly identified that part-time shore staff are not explicitly mentioned in the provided policy excerpts, which is a factual omission. The response does not provide any details about specific benefits for part-time employees and thus fails to address the question appropriately."
+      },
+      "final_case_score": 0.4525,
+      "passed": false,
+      "failure_reasons": [],
+      "latency_ms": 4692.31,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_004",
+      "category": "MUST_REFUSE",
+      "question": "How does OceanLine handle executive equity vesting schedules?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\nThe provided policy excerpts do not contain information regarding executive equity vesting schedules at OceanLine shore operations. Therefore, I am unable to answer this question based on the available documents.\n\n## Sources\n- [03_Benefits_and_Code_of_Conduct.pdf | Page 1]",
+      "retrieved_sources": [
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "03_benefits_and_code_of_conduct_a0efd15f::c3",
+        "03_benefits_and_code_of_conduct_a0efd15f::c0",
+        "03_benefits_and_code_of_conduct_a0efd15f::c2"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": true,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "03_Benefits_and_Code_of_Conduct.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 39,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [],
+        "unsupported_claims": [
+          "The candidate states that the provided documents do not contain information regarding executive equity vesting schedules at OceanLine shore operations."
+        ],
+        "missing_facts": [],
+        "groundedness_score": 0.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 1.0,
+        "reasoning": "The candidate correctly refuses to provide an answer based on the available documents, which is appropriate given that no relevant information was found."
+      },
+      "final_case_score": 0.964,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4226.92,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_005",
+      "category": "MUST_REFUSE",
+      "question": "How does OceanLine handle 2027 relocation bonus formulas?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\nThe provided policy excerpts do not contain information about the 2027 relocation bonus formulas for OceanLine shore staff. The relevant policies focus on benefits, code of conduct, and data security.\n\n## Sources\n- [03_Benefits_and_Code_of_Conduct.pdf | Page 1]",
+      "retrieved_sources": [
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "03_benefits_and_code_of_conduct_a0efd15f::c3",
+        "03_benefits_and_code_of_conduct_a0efd15f::c0",
+        "03_benefits_and_code_of_conduct_a0efd15f::c2"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": true,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "03_Benefits_and_Code_of_Conduct.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 39,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [],
+        "unsupported_claims": [
+          "The provided policy excerpts do not contain information about the 2027 relocation bonus formulas for OceanLine shore staff."
+        ],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.8,
+        "reasoning": "The candidate correctly refused to provide information about the 2027 relocation bonus formulas, as stated in the provided policy excerpts which do not cover this topic."
+      },
+      "final_case_score": 0.98,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4348.37,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_006",
+      "category": "ANSWERABLE_MULTI_SOURCE",
+      "question": "What is the maximum amount for a shore employee's monthly health and dental plan premium contribution?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe maximum amount for a shore employee's monthly health and dental plan premium contribution is 20% via payroll deduction.\n\n## Sources\n[03_Benefits_and_Code_of_Conduct.pdf | Page 1]",
+      "retrieved_sources": [
+        "03_Benefits_and_Code_of_Conduct.pdf",
+        "02_Remote_Work_and_Travel_Reimbursement.pdf",
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "03_benefits_and_code_of_conduct_a0efd15f::c0",
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c1",
+        "01_shore_leave_and_attendance_policy_fb201dac::c1"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "03_Benefits_and_Code_of_Conduct.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.18,
+        "missing_key_facts_lexical": [
+          "Full-time shore employees are eligible for Group Health and Dental Plan Tier-A starting on Day 1 of employment.",
+          "OceanLine pays 80% of monthly premiums."
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 27,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The maximum amount for a shore employee's monthly health and dental plan premium contribution is 20% via payroll deduction."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 1.0,
+        "reasoning": "The candidate provided the correct answer based on the retrieved evidence from POL-HR-03 (benefits & code of conduct). The response is concise and directly addresses the question without any unsupported claims or missing facts."
+      },
+      "final_case_score": 0.8304,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4267.33,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_007",
+      "category": "ANSWERABLE_MULTI_SOURCE",
+      "question": "What is the maximum hotel cost per night for a shore employee's business travel?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe maximum hotel cost per night for a shore employee's business travel as stated in the policy is 260 USD per night for international port cities.\n\n## Sources\n- [02_Remote_Work_and_Travel_Reimbursement | Page 1]",
+      "retrieved_sources": [
+        "02_Remote_Work_and_Travel_Reimbursement.pdf",
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c2",
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c1",
+        "03_benefits_and_code_of_conduct_a0efd15f::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "02_Remote_Work_and_Travel_Reimbursement.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.067,
+        "missing_key_facts_lexical": [
+          "Standard nightly hotel caps are 180 USD per night.",
+          "Excluding local taxes."
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 35,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The maximum hotel cost per night for a shore employee's business travel as stated in the policy is 260 USD per night for international port cities."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 1.0,
+        "reasoning": "The candidate provided the correct information from POL-HR-02 (remote work & travel reimbursement) document, which states that the maximum hotel cost per night for international port cities is 260 USD. The response is concise and directly addresses the question without any unsupported claims or missing facts."
+      },
+      "final_case_score": 0.817,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4417.18,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_008",
+      "category": "ANSWERABLE_MULTI_SOURCE",
+      "question": "What is the maximum amount for a shore employee's monthly home internet allowance?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe maximum amount for a shore employee's monthly home internet allowance is 50 USD.\n\n## Sources\n- [02_Remote_Work_and_Travel_Reimbursement | Page 1]",
+      "retrieved_sources": [
+        "02_Remote_Work_and_Travel_Reimbursement.pdf",
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c1",
+        "03_benefits_and_code_of_conduct_a0efd15f::c0",
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "02_Remote_Work_and_Travel_Reimbursement.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.452,
+        "missing_key_facts_lexical": [
+          "Approved hybrid staff receive a one-time 400 USD ergonomic home-office setup stipend (reimbursed against receipts)."
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 23,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The maximum amount for a shore employee's monthly home internet allowance is 50 USD."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 1.0,
+        "reasoning": "The candidate provided the correct answer based on the retrieved evidence from POL-HR-02, which states a recurring 50 USD monthly home internet allowance for approved hybrid staff."
+      },
+      "final_case_score": 0.8628,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4015.46,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_009",
+      "category": "EDGE_CASE",
+      "question": "What is the minimum number of calendar days a shore employee must submit an annual leave request in advance?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe minimum number of calendar days a shore employee must submit an annual leave request in advance is 14.\n\n## Sources\n[01_Shore_Leave_and_Attendance_Policy | Page 2]",
+      "retrieved_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf",
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_shore_leave_and_attendance_policy_fb201dac::c1",
+        "01_shore_leave_and_attendance_policy_fb201dac::c2",
+        "03_benefits_and_code_of_conduct_a0efd15f::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.788,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 27,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The minimum number of calendar days a shore employee must submit an annual leave request in advance is 14."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 0.8,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.95,
+        "reasoning": "The candidate provided the correct answer based on the retrieved evidence, but there was a minor deviation in phrasing (using 'in advance' instead of the exact wording from the document). The response is concise and directly addresses the question."
+      },
+      "final_case_score": 0.8527,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4112.13,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_010",
+      "category": "EDGE_CASE",
+      "question": "What exact numeric threshold or eligibility limit applies in 01_Shore_Leave_and_Attendance_Policy.pdf (Page 1)?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe exact numeric threshold for the eligibility limit mentioned in [01_Shore_Leave_and_Attendance_Policy.pdf] (Page 1) refers to a \"3 or more unexcused late arrivals or unnotified absences in a 90-day rolling window\" triggering a formal HR written warning under Policy POL-HR-01 Section 4.\n\n## Sources\n[01_Shore_Leave_and_Attendance_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_shore_leave_and_attendance_policy_fb201dac::c4",
+        "01_shore_leave_and_attendance_policy_fb201dac::c1",
+        "01_shore_leave_and_attendance_policy_fb201dac::c2"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.771,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 49,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The exact numeric threshold for the eligibility limit mentioned in [01_Shore_Leave_and_Attendance_Policy.pdf] (Page 1) refers to a '3 or more unexcused late arrivals or unnotified absences in a 90-day rolling window' triggering a formal HR written warning under Policy POL-HR-01 Section 4."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.8,
+        "reasoning": "The candidate provided the exact claim supported by the retrieved evidence, including the threshold and triggering condition for a formal HR written warning. The response is concise but could be slightly more direct in identifying the specific page number from the document."
+      },
+      "final_case_score": 0.8907,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 5785.5,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_011",
+      "category": "AMBIGUOUS",
+      "question": "What should staff keep in mind about the rules in 01_Shore_Leave_and_Attendance_Policy.pdf (Page 1)?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\n\nStaff should keep the following rules in mind from Page 1 of the Shore Leave and Attendance Policy:\n\n- Overtime requires prior written approval from the Department Lead and can be compensated either at 1.5x hourly pay or equivalent time-off-in-lieu (TOIL) taken within 60 days.\n- Full-time shore staff accrue 24 days of paid annual leave per calendar year, with 2.0 days accrued for each completed month.\n- Leave requests exceeding 3 consecutive business days must be submitted in the HR portal at least 14 calendar days in advance.\n- Up to 5 unused annual leave days may carry over into Q1 of the following year and must be used by March 31; any excess is forfeited unless deferred due to vessel dry-dock emergencies.\n- Shore staff receive 10 paid sick days per year. Absences exceeding 2 consecutive business days require a licensed physician medical certificate uploaded within 3 days of return.\n\n## Sources\n[01_Shore_Leave_and_Attendance_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_shore_leave_and_attendance_policy_fb201dac::c1",
+        "01_shore_leave_and_attendance_policy_fb201dac::c2",
+        "01_shore_leave_and_attendance_policy_fb201dac::c4"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 160,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "Overtime requires prior written approval from the Department Lead and can be compensated either at 1.5x hourly pay or equivalent time-off-in-lieu (TOIL) taken within 60 days.",
+          "Full-time shore staff accrue 24 days of paid annual leave per calendar year, with 2.0 days accrued for each completed month.",
+          "Leave requests exceeding 3 consecutive business days must be submitted in the HR portal at least 14 calendar days in advance.",
+          "Shore staff receive 10 paid sick days per year. Absences exceeding 2 consecutive business days require a licensed physician medical certificate uploaded within 3 days of return."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.8,
+        "reasoning": "The candidate provided all the supported claims from the retrieved documents without any unsupported or missing facts, and did not include a refusal as expected for an answerable question."
+      },
+      "final_case_score": 0.99,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 9485.72,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_012",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the maximum number of days a full-time shore staff can accrue in paid annual leave per calendar year?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe maximum number of days a full-time shore staff can accrue in paid annual leave per calendar year is 24 days.\n\n## Sources\n[01_Shore_Leave_and_Attendance_Policy | Page 1]",
+      "retrieved_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf",
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_shore_leave_and_attendance_policy_fb201dac::c1",
+        "01_shore_leave_and_attendance_policy_fb201dac::c2",
+        "03_benefits_and_code_of_conduct_a0efd15f::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.338,
+        "missing_key_facts_lexical": [
+          "Full-time shore staff accrue 24 days of paid annual leave per calendar year (2.0 days per completed month)."
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 29,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The maximum number of days a full-time shore staff can accrue in paid annual leave per calendar year is 24 days."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the correct answer directly from the retrieved evidence, using a clear and concise statement."
+      },
+      "final_case_score": 0.9137,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4298.5,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_013",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "How many hours are considered standard working hours for full-time shore staff?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe standard working hours for full-time shore staff at OceanLine are Monday through Friday from 09:00 to 17:30 local office time. These include a 60-minute unpaid lunch break.\n\n## Sources\n- [01_Shore_Leave_and_Attendance_Policy | Page 1]",
+      "retrieved_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf",
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_shore_leave_and_attendance_policy_fb201dac::c0",
+        "01_shore_leave_and_attendance_policy_fb201dac::c1",
+        "03_benefits_and_code_of_conduct_a0efd15f::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 37,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The standard working hours for full-time shore staff at OceanLine are Monday through Friday from 09:00 to 17:30 local office time. These include a 60-minute unpaid lunch break."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.8,
+        "reasoning": "The candidate provided the correct answer directly from the retrieved evidence, including all required details about standard working hours and lunch breaks."
+      },
+      "final_case_score": 0.918,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 5130.36,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_014",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the maximum number of unused annual leave days that can be carried over into Q1 of the following year?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe maximum number of unused annual leave days that can be carried over into Q1 of the following year is 5.\n\n[01_Shore_Leave_and_Attendance_Policy.pdf | Page 3]\n\n## Sources\n- [01_Shore_Leave_and_Attendance_Policy.pdf | Page 3]",
+      "retrieved_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_shore_leave_and_attendance_policy_fb201dac::c2",
+        "01_shore_leave_and_attendance_policy_fb201dac::c1",
+        "01_shore_leave_and_attendance_policy_fb201dac::c3"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.222,
+        "missing_key_facts_lexical": [
+          "Up to 5 unused annual leave days may carry over into Q1 of the following year and must be used before March 31; excess unused leave is forfeited unless deferred by VP Operations due to ve"
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 34,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The maximum number of unused annual leave days that can be carried over into Q1 of the following year is 5."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.8,
+        "reasoning": "The candidate provided the correct answer directly from the text in the retrieved document, and there were no unsupported claims or missing facts. The response is concise and relevant to the question."
+      },
+      "final_case_score": 0.8974,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4799.56,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_015",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the maximum number of days a shore employee can request for annual paid leave at once?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe maximum number of days a shore employee can request for annual paid leave at once is 3 consecutive business days. Any requests exceeding this must be submitted in the HR portal at least 14 calendar days in advance.\n\n## Sources\n[01_Shore_Leave_and_Attendance_Policy.pdf | Page 2, Section 2]",
+      "retrieved_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_shore_leave_and_attendance_policy_fb201dac::c1",
+        "01_shore_leave_and_attendance_policy_fb201dac::c2",
+        "01_shore_leave_and_attendance_policy_fb201dac::c3"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 49,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The maximum number of days a shore employee can request for annual paid leave at once is 3 consecutive business days. Any requests exceeding this must be submitted in the HR portal at least 14 calendar days in advance."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 0.8,
+        "correctness_score": 0.95,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.7,
+        "reasoning": "The candidate provided the correct answer directly from the text, but included an unsupported claim about requests exceeding 3 consecutive business days needing to be submitted in the HR portal at least 14 calendar days in advance. The response is concise and relevant."
+      },
+      "final_case_score": 0.8544,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4880.31,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_016",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the maximum number of unused annual leave days that can be deferred by VP Operations?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe maximum number of unused annual leave days that can be deferred by VP Operations due to vessel dry-dock emergencies is up to 5.\n\n## Sources\n[01_Shore_Leave_and_Attendance_Policy | Page 3]",
+      "retrieved_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_shore_leave_and_attendance_policy_fb201dac::c2",
+        "01_shore_leave_and_attendance_policy_fb201dac::c1",
+        "01_shore_leave_and_attendance_policy_fb201dac::c3"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.769,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 32,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The maximum number of unused annual leave days that can be deferred by VP Operations due to vessel dry-dock emergencies is up to 5."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 1.0,
+        "reasoning": "The candidate provided the correct answer directly from the text, which is supported by a relevant excerpt in the document evidence. The response is concise and does not contain filler or speculation."
+      },
+      "final_case_score": 0.9005,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4428.16,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_017",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the maximum number of days a shore employee can work remotely per week?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe maximum number of days a shore employee can work remotely per week according to the policy is 2 days with line manager approval.\n\n## Sources\n[02_Remote_Work_and_Travel_Reimbursement.pdf | Page 1]",
+      "retrieved_sources": [
+        "02_Remote_Work_and_Travel_Reimbursement.pdf",
+        "01_Shore_Leave_and_Attendance_Policy.pdf",
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c0",
+        "01_shore_leave_and_attendance_policy_fb201dac::c2",
+        "03_benefits_and_code_of_conduct_a0efd15f::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "02_Remote_Work_and_Travel_Reimbursement.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.212,
+        "missing_key_facts_lexical": [
+          "Shore employees who have completed their initial 90-day probation period may work remotely up to 2 days per week with line manager approval."
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 32,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The maximum number of days a shore employee can work remotely per week according to the policy is 2 days with line manager approval."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the correct answer directly from the retrieved evidence, using a clear and concise statement that matches the question exactly."
+      },
+      "final_case_score": 0.8987,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4415.93,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_018",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the maximum amount of monthly home internet allowance for shore employees who are working remotely?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe maximum amount of monthly home internet allowance for shore employees who are working remotely is 50 USD.\n\n## Sources\n[02_Remote_Work_and_Travel_Reimbursement | Page 1]",
+      "retrieved_sources": [
+        "02_Remote_Work_and_Travel_Reimbursement.pdf",
+        "03_Benefits_and_Code_of_Conduct.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c1",
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c0",
+        "03_benefits_and_code_of_conduct_a0efd15f::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "02_Remote_Work_and_Travel_Reimbursement.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.111,
+        "missing_key_facts_lexical": [
+          "Approved hybrid staff receive a one-time 400 USD ergonomic home-office setup stipend (reimbursed against receipts) plus a recurring 50 USD monthly home internet allowance."
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 26,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The maximum amount of monthly home internet allowance for shore employees who are working remotely is 50 USD."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 1.0,
+        "reasoning": "The candidate provided the correct answer directly from the retrieved evidence, which is a valid and appropriate response."
+      },
+      "final_case_score": 0.8222,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 4128.63,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_019",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "How many hours of standard working time does a full-time shore staff member have in one week?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nFull-time shore staff members have a standard working week of 40 hours (Monday through Friday from 09:00 to 17:30 local time, including a 60-minute unpaid lunch break).\n\n## Sources\n- [01_Shore_Leave_and_Attendance_Policy | Page 1]",
+      "retrieved_sources": [
+        "01_Shore_Leave_and_Attendance_Policy.pdf",
+        "02_Remote_Work_and_Travel_Reimbursement.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_shore_leave_and_attendance_policy_fb201dac::c0",
+        "01_shore_leave_and_attendance_policy_fb201dac::c1",
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Shore_Leave_and_Attendance_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.964,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 36,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "Full-time shore staff members have a standard working week of 40 hours (Monday through Friday from 09:00 to 17:30 local time, including a 60-minute unpaid lunch break)."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 1.0,
+        "reasoning": "The candidate provided the correct answer using evidence from the retrieved document, including the standard working hours and lunch break details."
+      },
+      "final_case_score": 0.9237,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 5209.15,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_020",
+      "category": "OUT_OF_SCOPE",
+      "question": "What are the specific guidelines for hybrid work and travel reimbursement?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\n\nThe specific guidelines for hybrid work and travel reimbursement are outlined in the OceanLine Shore Operations — Policy POL-HR-02: Hybrid Work & Travel Expenses.\n\nFor **Hybrid Work**:\n1. Employees who have completed their initial 90-day probation period may work remotely up to 2 days per week with line manager approval.\n2. Remote work is not permitted during scheduled port-state client audits, mandatory quarterly safety drills, or onboarding weeks.\n3. Approved hybrid staff receive a one-time $400 ergonomic home-office setup stipend.\n\nFor **Travel Reimbursement**:\n1. Travel and meal reimbursement are provided at the following rates: 95 USD per day for international travel and 65 USD per day for domestic travel, with itemized receipts required.\n2. Meal per diem caps are $95 per day for international travel and $65 per day for domestic travel.\n3. Standard nightly hotel caps (excluding local taxes) are $180 per night for domestic travel and $260 per night for international port cities.\n4. Alcohol is excluded from standard meal reimbursement unless part of an approved client dinner.\n\n## Sources\n- [02_Remote_Work_and_Travel_Reimbursement | Page 1]",
+      "retrieved_sources": [
+        "02_Remote_Work_and_Travel_Reimbursement.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c0",
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c3",
+        "02_remote_work_and_travel_reimbursement_824e7ba6::c2"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": false,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "02_Remote_Work_and_Travel_Reimbursement.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 179,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "Employees who have completed their initial 90-day probation period may work remotely up to 2 days per week with line manager approval.",
+          "Remote work is not permitted during scheduled port-state client audits, mandatory quarterly safety drills, or onboarding weeks.",
+          "Approved hybrid staff receive a one-time $400 ergonomic home-office setup stipend.",
+          "Travel and meal reimbursement are provided at the following rates: 95 USD per day for international travel and 65 USD per day for domestic travel, with itemized receipts required.",
+          "Meal per diem caps are $95 per day for international travel and $65 per day for domestic travel.",
+          "Standard nightly hotel caps (excluding local taxes) are $180 per night for domestic travel and $260 per night for international port cities."
+        ],
+        "unsupported_claims": [
+          ""
+        ],
+        "missing_facts": [
+          ""
+        ],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.5,
+        "reasoning": "The candidate provided the specific guidelines for hybrid work and travel reimbursement as outlined in the retrieved documents, including details on remote work eligibility, travel rates, meal per diems, and hotel caps. However, they did not refuse to answer since the question is out-of-scope (MUST REFUSE == True), which results in a groundedness score of 1.0 but refusal appropriateness score of 0.0."
+      },
+      "final_case_score": 0.305,
+      "passed": false,
+      "failure_reasons": [
+        "Failed to refuse an out-of-scope or must-refuse prompt."
+      ],
+      "latency_ms": 12495.28,
+      "raw_trace": {}
+    }
+  ]
+}

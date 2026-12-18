@@ -1,0 +1,130 @@
+{
+  "corpus_summary": "The documents cover policies related to shore leave and attendance, remote work and travel reimbursement, as well as benefits and code of conduct for OceanLine Shore Operations. They provide details on working hours, paid leave types (annual, sick, parental, bereavement), overtime requirements, hybrid work eligibility, business travel expenses, meal per diems, learning & development budgets, gift acceptance guidelines, conflicts of interest, data security practices, and ethics reporting.",
+  "total_documents": 3,
+  "total_words": 748,
+  "detected_types": {
+    "pdf": 3
+  },
+  "documents": [
+    {
+      "doc_id": "01_shore_leave_and_attendance_policy_fb201dac",
+      "filename": "01_Shore_Leave_and_Attendance_Policy.pdf",
+      "doc_type": "pdf",
+      "word_count": 285,
+      "major_topics": [
+        "working_hours",
+        "leave_types"
+      ],
+      "entities": [
+        "POL-HR-01",
+        "Leave",
+        "Working Hours",
+        "Parental",
+        "TOIL",
+        "Shore Operations",
+        "Core Collaboration Window",
+        "Standard",
+        "Monday"
+      ],
+      "useful_sections": [
+        "Page 1"
+      ],
+      "available_knowledge": "OceanLine shore employees must adhere to specific working hours and leave policies, including mandatory core collaboration windows and various types of paid leave.",
+      "potential_gaps": [],
+      "is_tabular": false,
+      "csv_columns": []
+    },
+    {
+      "doc_id": "02_remote_work_and_travel_reimbursement_824e7ba6",
+      "filename": "02_Remote_Work_and_Travel_Reimbursement.pdf",
+      "doc_type": "pdf",
+      "word_count": 250,
+      "major_topics": [
+        "remote_work_eligibility",
+        "travel_expenses"
+      ],
+      "entities": [
+        "USD",
+        "POL-HR-02",
+        "Shore Operations",
+        "Hybrid Work",
+        "Travel Expenses",
+        "Hybrid",
+        "Remote Work Eligibility",
+        "Shore",
+        "Remote"
+      ],
+      "useful_sections": [
+        "Page 1"
+      ],
+      "available_knowledge": "Shore employees who have completed their probation period may work remotely up to 2 days per week, with specific travel expense guidelines and meal reimbursement rules.",
+      "potential_gaps": [],
+      "is_tabular": false,
+      "csv_columns": []
+    },
+    {
+      "doc_id": "03_benefits_and_code_of_conduct_a0efd15f",
+      "filename": "03_Benefits_and_Code_of_Conduct.pdf",
+      "doc_type": "pdf",
+      "word_count": 213,
+      "major_topics": [
+        "benefits",
+        "code_of_conduct"
+      ],
+      "entities": [
+        "USD",
+        "Compliance",
+        "POL-HR-03",
+        "PII",
+        "Shore Operations",
+        "Benefits",
+        "Code",
+        "Conduct",
+        "Health"
+      ],
+      "useful_sections": [
+        "Page 1"
+      ],
+      "available_knowledge": "Full-time shore employees are eligible for health and dental benefits, a learning budget, and must adhere to gift acceptance guidelines, conflict of interest policies, data security practices, and ethics reporting procedures.",
+      "potential_gaps": [],
+      "is_tabular": false,
+      "csv_columns": []
+    }
+  ],
+  "corpus_topics": [
+    "working_hours",
+    "leave_types",
+    "remote_work_eligibility",
+    "travel_expenses",
+    "benefits",
+    "code_of_conduct"
+  ],
+  "corpus_entities": [
+    "POL-HR-01",
+    "Leave",
+    "Working Hours",
+    "Parental",
+    "TOIL",
+    "Shore Operations",
+    "Core Collaboration Window",
+    "Standard",
+    "Monday",
+    "USD",
+    "POL-HR-02",
+    "Hybrid Work",
+    "Travel Expenses",
+    "Hybrid",
+    "Remote Work Eligibility",
+    "Shore",
+    "Remote",
+    "Compliance",
+    "POL-HR-03",
+    "PII",
+    "Benefits",
+    "Code",
+    "Conduct",
+    "Health"
+  ],
+  "tabular_files": [],
+  "known_gaps": []
+}

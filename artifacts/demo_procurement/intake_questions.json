@@ -1,0 +1,71 @@
+{
+  "questions": [
+    {
+      "question_id": "q1",
+      "dimension": "audience",
+      "question": "What specific type of fleet buyers are you targeting with this assistant? Are they primarily engineers, procurement managers, or other roles?",
+      "why_needed": "The brief mentions 'fleet buyers' but does not specify the exact role and responsibilities.",
+      "default_assumption": "Fleet buyers who are primarily engineers."
+    },
+    {
+      "question_id": "q2",
+      "dimension": "scope",
+      "question": "What specific part models should be included in the catalogue lookup? Are there any particular parts you want to exclude or prioritize?",
+      "why_needed": "The brief mentions a marine spares catalogue but does not specify which parts are relevant.",
+      "default_assumption": "All available parts from the provided CSV."
+    },
+    {
+      "question_id": "q3",
+      "dimension": "tone",
+      "question": "What is the expected tone of communication with suppliers? Should it be formal, technical, or more casual?",
+      "why_needed": "The brief does not specify how to communicate with suppliers.",
+      "default_assumption": "Formal and technical."
+    },
+    {
+      "question_id": "q4",
+      "dimension": "output_format_expectations",
+      "question": "What is the expected format for order quotes? Should they be in a specific document type (e.g., PDF, Excel) or should we generate them directly within the assistant?",
+      "why_needed": "The brief does not specify how to present the final order quotes.",
+      "default_assumption": "Generate directly within the assistant."
+    },
+    {
+      "question_id": "q5",
+      "dimension": "tool_requirements",
+      "question": "Do you need any specific tools or software for this project, such as live AIS vessel tracking services? If so, what are they and how will we integrate them?",
+      "why_needed": "The brief mentions retrieving live AIS vessel GPS coordinates but does not specify the tool requirements.",
+      "default_assumption": "No specific tools required."
+    }
+  ],
+  "answers": [
+    {
+      "question_id": "q1",
+      "question": "What specific type of fleet buyers are you targeting with this assistant? Are they primarily engineers, procurement managers, or other roles?",
+      "answer": "Fleet buyers who are primarily engineers.",
+      "used_default": true
+    },
+    {
+      "question_id": "q2",
+      "question": "What specific part models should be included in the catalogue lookup? Are there any particular parts you want to exclude or prioritize?",
+      "answer": "All available parts from the provided CSV.",
+      "used_default": true
+    },
+    {
+      "question_id": "q3",
+      "question": "What is the expected tone of communication with suppliers? Should it be formal, technical, or more casual?",
+      "answer": "Formal and technical.",
+      "used_default": true
+    },
+    {
+      "question_id": "q4",
+      "question": "What is the expected format for order quotes? Should they be in a specific document type (e.g., PDF, Excel) or should we generate them directly within the assistant?",
+      "answer": "Generate directly within the assistant.",
+      "used_default": true
+    },
+    {
+      "question_id": "q5",
+      "question": "Do you need any specific tools or software for this project, such as live AIS vessel tracking services? If so, what are they and how will we integrate them?",
+      "answer": "No specific tools required.",
+      "used_default": true
+    }
+  ]
+}

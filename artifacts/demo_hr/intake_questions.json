@@ -1,0 +1,71 @@
+{
+  "questions": [
+    {
+      "question_id": "q1",
+      "dimension": "audience",
+      "question": "What specific types of shore staff are the HR policy answers intended for?",
+      "why_needed": "The brief mentions 'shore staff' but does not specify which roles or departments.",
+      "default_assumption": "All OceanLine shore employees."
+    },
+    {
+      "question_id": "q2",
+      "dimension": "scope",
+      "question": "Does the assistant need to handle any specific types of leave that are not mentioned in the documents?",
+      "why_needed": "The brief mentions 'leave entitlements' but does not specify which types.",
+      "default_assumption": "Only the types explicitly covered in the provided documents."
+    },
+    {
+      "question_id": "q3",
+      "dimension": "tone",
+      "question": "Should the assistant maintain a formal or informal tone when answering HR policy questions?",
+      "why_needed": "The brief does not specify whether it should be formal, casual, or something in between.",
+      "default_assumption": "Formal and professional."
+    },
+    {
+      "question_id": "q4",
+      "dimension": "output_format_expectations",
+      "question": "What is the expected format for outputting HR policy answers (e.g., plain text, HTML, JSON)?",
+      "why_needed": "The brief does not specify how the assistant should present its responses.",
+      "default_assumption": "Plain text."
+    },
+    {
+      "question_id": "q5",
+      "dimension": "tool_requirements",
+      "question": "Are there any specific tools or software required for calculating executive equity vesting schedules and 2027 relocation bonus formulas?",
+      "why_needed": "The brief mentions these calculations but does not specify the requirements.",
+      "default_assumption": "No specific tools are needed as they can be calculated manually."
+    }
+  ],
+  "answers": [
+    {
+      "question_id": "q1",
+      "question": "What specific types of shore staff are the HR policy answers intended for?",
+      "answer": "All OceanLine shore employees.",
+      "used_default": true
+    },
+    {
+      "question_id": "q2",
+      "question": "Does the assistant need to handle any specific types of leave that are not mentioned in the documents?",
+      "answer": "Only the types explicitly covered in the provided documents.",
+      "used_default": true
+    },
+    {
+      "question_id": "q3",
+      "question": "Should the assistant maintain a formal or informal tone when answering HR policy questions?",
+      "answer": "Formal and professional.",
+      "used_default": true
+    },
+    {
+      "question_id": "q4",
+      "question": "What is the expected format for outputting HR policy answers (e.g., plain text, HTML, JSON)?",
+      "answer": "Plain text.",
+      "used_default": true
+    },
+    {
+      "question_id": "q5",
+      "question": "Are there any specific tools or software required for calculating executive equity vesting schedules and 2027 relocation bonus formulas?",
+      "answer": "No specific tools are needed as they can be calculated manually.",
+      "used_default": true
+    }
+  ]
+}

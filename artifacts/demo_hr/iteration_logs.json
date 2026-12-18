@@ -1,0 +1,8 @@
+{
+  "max_iterations": 2,
+  "iterations_executed": 0,
+  "stop_reason": "Target quality reached (score=0.882 >= 0.88, pass_rate=90.0%).",
+  "initial_score": 0.8818,
+  "final_score": 0.8818,
+  "records": []
+}

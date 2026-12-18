@@ -1,0 +1,222 @@
+"""Central environment-backed configuration for ForgeAI."""
+
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal, Optional
+
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field
+
+load_dotenv(override=False)
+
+ProviderType = Literal["ollama", "openai_compatible", "gemini", "anthropic"]
+EmbeddingProviderType = Literal["tfidf_svd", "ollama", "openai_compatible"]
+
+
+def _env(key: str, default: str = "") -> str:
+    val = os.environ.get(key, "").strip()
+    if val:
+        return val
+    # Fall back to Streamlit Community Cloud secrets if running inside Streamlit
+    try:
+        import streamlit as st
+
+        if key in st.secrets:
+            return str(st.secrets[key]).strip()
+    except Exception:
+        pass
+    return default
+
+
+def _env_int(key: str, default: int) -> int:
+    raw = _env(key, "")
+    if not raw:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
+def _env_float(key: str, default: float) -> float:
+    raw = _env(key, "")
+    if not raw:
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        return default
+
+
+def _env_bool(key: str, default: bool) -> bool:
+    raw = _env(key, "").lower()
+    if not raw:
+        return default
+    return raw in {"1", "true", "yes", "on"}
+
+
+def _default_base_url_for(provider: ProviderType) -> str:
+    return {
+        "ollama": "http://localhost:11434",
+        "openai_compatible": "https://api.openai.com/v1",
+        "gemini": "https://generativelanguage.googleapis.com/v1beta",
+        "anthropic": "https://api.anthropic.com/v1",
+    }[provider]
+
+
+class ModelEndpointConfig(BaseModel):
+    """Provider-agnostic endpoint configuration for generation or judging."""
+
+    provider: ProviderType = "ollama"
+    model: str = "qwen2.5:3b"
+    base_url: str = "http://localhost:11434"
+    api_key: Optional[str] = Field(default=None, repr=False)
+    timeout_seconds: int = 90
+    max_retries: int = 4
+    retry_base_delay: float = 1.5
+    retry_max_delay: float = 30.0
+    min_call_interval_seconds: float = 0.0
+
+    def redacted_dict(self) -> dict[str, object]:
+        return {
+            "provider": self.provider,
+            "model": self.model,
+            "base_url": self.base_url,
+            "api_key_configured": bool(self.api_key),
+            "timeout_seconds": self.timeout_seconds,
+            "max_retries": self.max_retries,
+            "min_call_interval_seconds": self.min_call_interval_seconds,
+        }
+
+
+class ForgeSettings(BaseModel):
+    """Runtime settings loaded from environment variables without hardcoded secrets."""
+
+    project_root: Path = Field(default_factory=lambda: Path(__file__).resolve().parent.parent)
+    artifacts_root: Path = Field(
+        default_factory=lambda: Path(__file__).resolve().parent.parent / "artifacts"
+    )
+
+    primary_llm: ModelEndpointConfig = Field(default_factory=ModelEndpointConfig)
+    judge_llm: ModelEndpointConfig = Field(default_factory=ModelEndpointConfig)
+
+    embedding_provider: EmbeddingProviderType = "tfidf_svd"
+    embedding_model: str = "nomic-embed-text"
+
+    max_iterations: int = 3
+    target_score: float = 0.88
+    min_improvement_delta: float = 0.015
+    max_llm_calls: int = 400
+    max_tokens: int = 600_000
+    max_seconds: int = 900
+    eval_count: int = 24
+    enable_tournament: bool = True
+
+    @classmethod
+    def from_env(cls) -> "ForgeSettings":
+        provider_raw = _env("FORGEAI_PROVIDER", "ollama") or "ollama"
+        provider: ProviderType = provider_raw if provider_raw in {
+            "ollama", "openai_compatible", "gemini", "anthropic"
+        } else "ollama"
+
+        default_base_url = _default_base_url_for(provider)
+
+        primary_model = _env("FORGEAI_MODEL", "qwen2.5:3b") or "qwen2.5:3b"
+        primary_base = _env("FORGEAI_BASE_URL", default_base_url) or default_base_url
+        primary_key = _env("FORGEAI_API_KEY", "") or None
+        timeout_sec = _env_int("FORGEAI_REQUEST_TIMEOUT", 90)
+        max_retries = max(0, _env_int("FORGEAI_MAX_RETRIES", 4))
+        retry_base_delay = max(0.0, _env_float("FORGEAI_RETRY_BASE_DELAY", 1.5))
+        retry_max_delay = max(1.0, _env_float("FORGEAI_RETRY_MAX_DELAY", 30.0))
+        min_call_interval = max(0.0, _env_float("FORGEAI_MIN_CALL_INTERVAL_SECONDS", 0.0))
+
+        primary = ModelEndpointConfig(
+            provider=provider,
+            model=primary_model,
+            base_url=primary_base,
+            api_key=primary_key,
+            timeout_seconds=timeout_sec,
+            max_retries=max_retries,
+            retry_base_delay=retry_base_delay,
+            retry_max_delay=retry_max_delay,
+            min_call_interval_seconds=min_call_interval,
+        )
+
+        judge_provider_raw = _env("FORGEAI_JUDGE_PROVIDER", "") or provider
+        judge_provider: ProviderType = judge_provider_raw if judge_provider_raw in {
+            "ollama", "openai_compatible", "gemini", "anthropic"
+        } else provider
+        default_judge_base = (
+            primary_base
+            if judge_provider == provider
+            else _default_base_url_for(judge_provider)
+        )
+        judge = ModelEndpointConfig(
+            provider=judge_provider,
+            model=_env("FORGEAI_JUDGE_MODEL", "") or primary_model,
+            base_url=_env("FORGEAI_JUDGE_BASE_URL", "") or default_judge_base,
+            api_key=_env("FORGEAI_JUDGE_API_KEY", "") or primary_key,
+            timeout_seconds=timeout_sec,
+            max_retries=max_retries,
+            retry_base_delay=retry_base_delay,
+            retry_max_delay=retry_max_delay,
+            min_call_interval_seconds=min_call_interval,
+        )
+
+        emb_raw = _env("FORGEAI_EMBEDDING_PROVIDER", "tfidf_svd") or "tfidf_svd"
+        emb_provider: EmbeddingProviderType = emb_raw if emb_raw in {
+            "tfidf_svd", "ollama", "openai_compatible"
+        } else "tfidf_svd"
+
+        return cls(
+            primary_llm=primary,
+            judge_llm=judge,
+            embedding_provider=emb_provider,
+            embedding_model=_env("FORGEAI_EMBEDDING_MODEL", "nomic-embed-text") or "nomic-embed-text",
+            max_iterations=min(max(_env_int("FORGEAI_MAX_ITERATIONS", 3), 1), 3),
+            target_score=_env_float("FORGEAI_TARGET_SCORE", 0.88),
+            min_improvement_delta=_env_float("FORGEAI_MIN_IMPROVEMENT_DELTA", 0.015),
+            max_llm_calls=_env_int("FORGEAI_MAX_LLM_CALLS", 400),
+            max_tokens=_env_int("FORGEAI_MAX_TOKENS", 600_000),
+            max_seconds=_env_int("FORGEAI_MAX_SECONDS", 900),
+            eval_count=max(_env_int("FORGEAI_EVAL_COUNT", 20), 20),
+            enable_tournament=_env_bool("FORGEAI_ENABLE_TOURNAMENT", True),
+        )
+
+    def with_runtime_override(
+        self,
+        provider: Optional[str] = None,
+        model: Optional[str] = None,
+        base_url: Optional[str] = None,
+        api_key: Optional[str] = None,
+    ) -> "ForgeSettings":
+        """Return a copy with in-memory session overrides without mutating process env."""
+        updated = self.model_copy(deep=True)
+        provider_changed = False
+        if provider and provider in {"ollama", "openai_compatible", "gemini", "anthropic"}:
+            provider_changed = provider != updated.primary_llm.provider
+            updated.primary_llm.provider = provider  # type: ignore[assignment]
+            updated.judge_llm.provider = provider  # type: ignore[assignment]
+        if model and model.strip():
+            updated.primary_llm.model = model.strip()
+            updated.judge_llm.model = model.strip()
+        if base_url and base_url.strip():
+            updated.primary_llm.base_url = base_url.strip()
+            updated.judge_llm.base_url = base_url.strip()
+        elif provider_changed:
+            new_default_base = _default_base_url_for(updated.primary_llm.provider)
+            updated.primary_llm.base_url = new_default_base
+            updated.judge_llm.base_url = new_default_base
+        if api_key and api_key.strip():
+            updated.primary_llm.api_key = api_key.strip()
+            updated.judge_llm.api_key = api_key.strip()
+        return updated
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> ForgeSettings:
+    """Return cached ForgeSettings loaded from current environment."""
+    return ForgeSettings.from_env()

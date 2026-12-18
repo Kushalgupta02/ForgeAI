@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: forgeai-agent-factory
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: FORGEAI_PROVIDER
+        value: openai_compatible
+      - key: FORGEAI_MODEL
+        sync: false
+      - key: FORGEAI_BASE_URL
+        sync: false
+      - key: FORGEAI_API_KEY
+        sync: false
+      - key: FORGEAI_EMBEDDING_PROVIDER
+        value: tfidf_svd
+      - key: FORGEAI_ENABLE_TOURNAMENT
+        value: "true"

@@ -1,0 +1,13 @@
+[2026-12-18T01:23:41.497184+00:00] [demo_hr] [RUN_STARTED] Starting ForgeAI factory run for folder 'docs'. | {"llm": {"provider": "ollama", "model": "qwen2.5:3b", "base_url": "http://localhost:11434", "api_key_configured": "[REDACTED]", "timeout_seconds": 90}}
+[2026-12-18T01:23:41.503380+00:00] [demo_hr] [INGESTION_COMPLETE] Parsed 3 document(s) (748 words); 0 file error(s). | {"files": ["01_Shore_Leave_and_Attendance_Policy.pdf", "02_Remote_Work_and_Travel_Reimbursement.pdf", "03_Benefits_and_Code_of_Conduct.pdf"], "errors": [], "injection_alerts": []}
+[2026-12-18T01:24:00.170909+00:00] [demo_hr] [CAPABILITY_MAP_BUILT] Built Document Capability Map covering 3 document(s). | {"topics": ["working_hours", "leave_types", "remote_work_eligibility", "travel_expenses", "benefits", "code_of_conduct"], "tabular_files": []}
+[2026-12-18T01:24:54.278571+00:00] [demo_hr] [INTAKE_COMPLETE] Synthesized structured requirements for 'hr_policy_assistant' with 5 clarifying question(s).
+[2026-12-18T01:26:44.984411+00:00] [demo_hr] [GROUNDABILITY_CHECK] Groundability status: PARTIALLY_GROUNDED (score=0.8). Flagged gaps: 2. | {"flagged_gaps": ["Missing source documentation or tool for: also answers executive equity vesting schedules", "Missing source documentation or tool for: 2027 relocation bonus formulas"], "can_proceed": true}
+[2026-12-18T01:26:44.985301+00:00] [demo_hr] [HUMAN_CHECKPOINT] Requirements finalized (approved_by_human=False).
+[2026-12-18T01:27:00.179567+00:00] [demo_hr] [TOOLS_SELECTED] Selected tools: [] | Rejected: ['csv_lookup', 'calculator', 'current_date', 'weather_api']
+[2026-12-18T01:27:31.443988+00:00] [demo_hr] [AGENT_GENERATED] Generated initial declarative AgentDefinition for 'hr_policy_assistant'.
+[2026-12-18T01:30:02.315336+00:00] [demo_hr] [EVALS_GENERATED] Generated 20 validated eval cases (rejected 5). | {"categories": {"OUT_OF_SCOPE": 4, "MUST_REFUSE": 2, "ANSWERABLE_MULTI_SOURCE": 3, "EDGE_CASE": 2, "AMBIGUOUS": 1, "ANSWERABLE_SINGLE_SOURCE": 8}}
+[2026-12-18T01:34:21.627437+00:00] [demo_hr] [PROMPT_TOURNAMENT_COMPLETE] Selected `variant_balanced` (Balanced-Grounded) after empirical benchmark on 4 stratified eval cases: overall=0.789, groundedness=0.500, correctness=0.500, refusal_acc=0.750.
+[2026-12-18T01:41:59.947059+00:00] [demo_hr] [EVAL_RUN_COMPLETE] Iteration 0 complete: score=0.882, pass_rate=90.0% (18/20).
+[2026-12-18T01:41:59.947396+00:00] [demo_hr] [EARLY_STOP_TRIGGERED] Target quality reached (score=0.882 >= 0.88, pass_rate=90.0%).
+[2026-12-18T01:41:59.953280+00:00] [demo_hr] [FACTORY_COMPLETE] ForgeAI run finished. Final score=0.882 (18/20 passed). | {"agent_yaml": "artifacts/demo_hr/agent_definition.yaml", "report_md": "artifacts/demo_hr/final_report.md"}

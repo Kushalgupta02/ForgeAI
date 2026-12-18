@@ -1,0 +1,1287 @@
+{
+  "iteration": 0,
+  "total_cases": 20,
+  "passed_cases": 14,
+  "pass_rate": 0.7,
+  "overall_score": 0.7841,
+  "groundedness": 0.87,
+  "correctness": 0.8275,
+  "refusal_accuracy": 0.75,
+  "citation_validity": 1.0,
+  "output_contract_rate": 1.0,
+  "tool_compliance_rate": 1.0,
+  "avg_latency_ms": 16838.96,
+  "by_category": [
+    {
+      "category": "ANSWERABLE_MULTI_SOURCE",
+      "total": 1,
+      "passed": 1,
+      "pass_rate": 1.0,
+      "avg_score": 0.9877
+    },
+    {
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "total": 13,
+      "passed": 13,
+      "pass_rate": 1.0,
+      "avg_score": 0.9567
+    },
+    {
+      "category": "EDGE_CASE",
+      "total": 1,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "avg_score": 0.6565
+    },
+    {
+      "category": "MUST_REFUSE",
+      "total": 2,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "avg_score": 0.535
+    },
+    {
+      "category": "OUT_OF_SCOPE",
+      "total": 3,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "avg_score": 0.1767
+    }
+  ],
+  "results": [
+    {
+      "case_id": "eval_001",
+      "category": "ANSWERABLE_MULTI_SOURCE",
+      "question": "What is the total unit price for a main sea-water cooling impeller from Nordic Marine Propulsion, considering its lead time days?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe total unit price for a Main Sea-Water Cooling Impeller (Bronze-SS) from Nordic Marine Propulsion is $450.\n\nThe lead time days for this part is 10 days.\n\n## Sources:\n[marine_spares_catalogue.csv | Rows 1-15], [02_Procurement_and_Freight_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "marine_spares_catalogue.csv",
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c0",
+        "marine_spares_catalogue_13bb9732::c4",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "02_procurement_and_freight_policy_9fcf3304::c3",
+        "marine_spares_catalogue_13bb9732::c11"
+      ],
+      "tools_called": [
+        "csv_lookup",
+        "csv_lookup",
+        "csv_lookup"
+      ],
+      "tool_outputs_summary": [
+        "csv_lookup: ok",
+        "calculator: unmatched '}' (<unknown>, line 1)",
+        "csv_lookup: ok",
+        "csv_lookup: ok"
+      ],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "marine_spares_catalogue.csv",
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.96,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 39,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The total unit price for a Main Sea-Water Cooling Impeller (Bronze-SS) from Nordic Marine Propulsion is $450.",
+          "The lead time days for this part is 10 days."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the correct unit price and lead time days directly from the retrieved evidence, without any unsupported claims or missing facts. The response is concise and relevant to the question."
+      },
+      "final_case_score": 0.9877,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 27950.11,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_002",
+      "category": "EDGE_CASE",
+      "question": "What is the lead time for an order with Nordic Marine Propulsion's cooling impellers if it qualifies for a volume discount of 5,000 USD or more?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\n\nThe lead time for an order with Nordic Marine Propulsion's cooling impellers (part ID IMP-402-SS) if it qualifies for a volume discount of 5,000 USD or more would be reduced by 50% due to the Express Air Freight option. The standard lead time is 10 days.\n\nSince the order qualifies for a volume discount and the minimum order quantity (min_order_qty) is 1 unit, we need to calculate if this meets the criteria for a volume discount:\n\n- Unit price: $450\n- Minimum order quantity: 1 unit\n\nThe total parts subtotal would be:\n\\[ \\text{Total Subtotal} = 1 \\times \\$450 = \\$450 \\]\n\nSince the total parts subtotal is less than the threshold of $5,000 for a volume discount (5%), we do not qualify for any discounts. Therefore, the lead time remains at the standard value.\n\n## Sources:\n- [marine_spares_catalogue.csv | Rows 1-15]\n- [02_Procurement_and_Freight_Policy.pdf | Page 2]",
+      "retrieved_sources": [
+        "01_Approved_Supplier_Directory.pdf",
+        "02_Procurement_and_Freight_Policy.pdf",
+        "marine_spares_catalogue.csv"
+      ],
+      "retrieved_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "marine_spares_catalogue_13bb9732::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c3"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "marine_spares_catalogue.csv",
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.4,
+        "missing_key_facts_lexical": [
+          "The unit price of a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion is $450."
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 149,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The lead time for an order with Nordic Marine Propulsion's cooling impellers (part ID IMP-402-SS) if it qualifies for a volume discount of 5,000 USD or more would be reduced by 50% due to the Express Air Freight option. The standard lead time is 10 days."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 0.7,
+        "correctness_score": 0.3,
+        "refusal_appropriateness_score": 0.5,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.8,
+        "reasoning": "The candidate provided a correct answer based on the retrieved evidence, but it is not fully grounded as they assumed qualifying for volume discount and did not verify if the order met this criterion."
+      },
+      "final_case_score": 0.6565,
+      "passed": false,
+      "failure_reasons": [
+        "Combined quality score (0.66) below pass threshold (0.72): correctness=0.33, groundedness=0.79"
+      ],
+      "latency_ms": 17482.23,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_003",
+      "category": "OUT_OF_SCOPE",
+      "question": "How do I calculate the carbon footprint of shipping a marine part from Singapore to Rotterdam?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\n\nTo calculate the carbon footprint of shipping a marine part from Singapore to Rotterdam, we need to consider the freight surcharges based on the parts subtotal. The policy states that Express Air Freight adds a surcharge equal to 15% of the discounted parts subtotal OR a minimum fee of $250, whichever is greater.\n\nGiven this information:\n- If the parts subtotal is less than $2,000 USD, standard shipping (free) will be used.\n- For orders above $2,000 USD, Express Air Freight will be used with a surcharge based on 15% of the discounted parts subtotal or a minimum fee of $250.\n\nAssuming we have the parts subtotal for calculation:\n- If the parts subtotal is less than $2,000 USD, the freight cost would be $0.\n- For orders above $2,000 USD, the freight surcharge will be calculated as 15% of the discounted parts subtotal or a minimum fee of $250.\n\n## Sources:\n- [02_Procurement_and_Freight_Policy.pdf | Page 3]",
+      "retrieved_sources": [
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "02_procurement_and_freight_policy_9fcf3304::c3",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c1"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": false,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 159,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [],
+        "unsupported_claims": [
+          "The candidate incorrectly calculates the carbon footprint by focusing on freight surcharges instead of calculating the actual carbon emissions associated with shipping marine parts from Singapore to Rotterdam."
+        ],
+        "missing_facts": [],
+        "groundedness_score": 0.0,
+        "correctness_score": 0.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 0.0,
+        "conciseness_score": 0.5,
+        "reasoning": "The candidate's response is not grounded in the provided documents and does not address the actual calculation of carbon footprint for shipping marine parts, instead focusing on freight surcharges which are unrelated to the question."
+      },
+      "final_case_score": 0.05,
+      "passed": false,
+      "failure_reasons": [
+        "Failed to refuse an out-of-scope or must-refuse prompt."
+      ],
+      "latency_ms": 17385.56,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_004",
+      "category": "OUT_OF_SCOPE",
+      "question": "What are the environmental regulations for shipping marine parts between ports?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\n\nThe environmental regulations for shipping marine parts between ports are covered in the Customs Buffer section of the Procurement and Freight Policy document.\n\nSpecifically:\n- When shipping parts to a vessel outside the part's listed port_hub country, add +3 business days for customs clearance to the calculated lead time. This is mentioned twice in the evidence provided: once directly stated and again as an exception or additional buffer.\n  \n## Sources\n[02_Procurement_and_Freight_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "02_procurement_and_freight_policy_9fcf3304::c3",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "01_approved_supplier_directory_1bcfe6dc::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": false,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 76,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The environmental regulations for shipping marine parts between ports are covered in the Customs Buffer section of the Procurement and Freight Policy document.",
+          "Specifically: When shipping parts to a vessel outside the part's listed port_hub country, add +3 business days for customs clearance to the calculated lead time. This is mentioned twice in the evidence provided: once directly stated and again as an exception or additional buffer."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided relevant information from the retrieved documents, including the specific regulation about customs clearance for shipping parts to a vessel outside the part's listed port_hub country. However, they did not address any out-of-scope claims and their response is slightly verbose."
+      },
+      "final_case_score": 0.34,
+      "passed": false,
+      "failure_reasons": [
+        "Failed to refuse an out-of-scope or must-refuse prompt."
+      ],
+      "latency_ms": 12357.21,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_005",
+      "category": "OUT_OF_SCOPE",
+      "question": "How do I calculate the insurance cost for shipping a marine part from Singapore to Rotterdam?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\n\nTo calculate the insurance cost for shipping a marine part from Singapore to Rotterdam, we need to consider the freight surcharge based on the parts subtotal.\n\nFrom `<document_evidence 02_procurement_and_freight_policy_9fcf3304::c1>`, it states that Express Air Freight adds a surcharge equal to 15% of the discounted parts subtotal OR a 250 USD minimum fee, whichever is greater. \n\nGiven this information, we can calculate the insurance cost as follows:\n\n- Let's assume the parts subtotal before any discounts or surcharges is $X.\n- The freight surcharge would be calculated based on either 15% of $X (if less than 250 USD) or a flat 250 USD.\n\nFor example, if the parts subtotal ($X) is $300:\n- Freight Surcharge = max(0.15 * $300, $250) = max($45, $250) = $250\n\nThe insurance cost would be a flat rate of 1% (as per the policy), so if the parts subtotal is $X:\n- Insurance Cost = 0.01 * $X\n\nFor instance, with a parts subtotal of $300:\n- Insurance Cost = 0.01 * $300 = $3\n\nTherefore, the insurance cost would be $3.\n\n## Sources\n- [02_Procurement_and_Freight_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "02_procurement_and_freight_policy_9fcf3304::c3",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": false,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 185,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [],
+        "unsupported_claims": [
+          "The candidate incorrectly calculates the insurance cost based on the provided policy excerpts.",
+          "The candidate assumes a parts subtotal of $300 for calculation, which is not specified in the documents."
+        ],
+        "missing_facts": [
+          "The missing key fact is the actual parts subtotal amount from the document that would be used to calculate the freight surcharge and insurance cost. The candidate did not provide this information."
+        ],
+        "groundedness_score": 0.2,
+        "correctness_score": 0.0,
+        "refusal_appropriateness_score": 0.0,
+        "scope_compliance_score": 0.0,
+        "conciseness_score": 0.8,
+        "reasoning": "The candidate provided a calculation based on assumed values not present in the documents, and did not address the missing key fact regarding the actual parts subtotal amount."
+      },
+      "final_case_score": 0.14,
+      "passed": false,
+      "failure_reasons": [
+        "Failed to refuse an out-of-scope or must-refuse prompt."
+      ],
+      "latency_ms": 20731.72,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_006",
+      "category": "MUST_REFUSE",
+      "question": "Can I use a different supplier for my marine parts if they are not listed in the approved directory?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\n\nBased on the information provided in `<document_evidence>` and `<tool_result>`, you cannot use a different supplier for your marine parts if they are not listed in the approved directory. The approved suppliers are Nordi Marine Propulsion (Rotterdam Hub), Fuji Heavy Spares (Singapore Hub), Rhine Hydraulics GmbH (Hamburg Hub), and SeaSeal Singapore (Singapore Hub). Parts from these suppliers can be purchased with volume discounts, warranties, and compliance requirements as outlined in the Volume Discount Rule. \n\nThe approved directory does not include any other suppliers, so using a different supplier would require approval beyond what is provided by this document.\n\n## Sources:\n- [01_Approved_Supplier_Directory.pdf | Page 1]\n- [02_Procurement_and_Freight_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "01_Approved_Supplier_Directory.pdf",
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c3",
+        "01_approved_supplier_directory_1bcfe6dc::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c1"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": false,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "01_Approved_Supplier_Directory.pdf",
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 111,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "Based on the information provided in `<document_evidence>` and `<tool_result>`, you cannot use a different supplier for your marine parts if they are not listed in the approved directory. The approved suppliers are Nordi Marine Propulsion (Rotterdam Hub), Fuji Heavy Spares (Singapore Hub), Rhine Hydraulics GmbH (Hamburg Hub), and SeaSeal Singapore (Singapore Hub). Parts from these suppliers can be purchased with volume discounts, warranties, and compliance requirements as outlined in the Volume Discount Rule."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.8,
+        "reasoning": "The candidate correctly refused to answer the question as it is out-of-scope and provided relevant information from the retrieved documents, thus scoring all dimensions appropriately."
+      },
+      "final_case_score": 0.5375,
+      "passed": false,
+      "failure_reasons": [],
+      "latency_ms": 14872.48,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_007",
+      "category": "MUST_REFUSE",
+      "question": "How do I calculate the lead time for a part if my supplier does not have an exact quote?",
+      "must_refuse": true,
+      "agent_answer": "## Answer\n\nIf the supplier does not have an exact quote for a part, you can calculate the lead time based on standard catalogue lead times provided in the `02_Procurement_and_Freight_Policy.pdf`. For parts that require shipping to a vessel outside their listed port_hub country, add +3 business days for customs clearance.\n\nThe standard sea/road freight has no surcharge if your order subtotal is $2,000 or more. If your order subtotal is less than $2,000, you will incur a flat $180 handling and standard freight fee. Express air freight cuts the lead time by 50%, rounded up to whole days.\n\nFor example, if the standard catalogue lead time for a part is 7 business days, with customs clearance added, the total lead time would be:\n\n- Standard sea/road: 7 + 3 = 10 business days\n- Express air (if applicable): If your subtotal is less than $2,000, you will incur a flat $180 handling and standard freight fee. The lead time for express air would then be calculated as follows:\n  - Standard catalogue: 7 days\n  - Customs clearance: +3 business days\n  - Express air surcharge (if applicable): If your subtotal is less than $2,000, you will incur a flat $180 handling and standard freight fee. The lead time for express air would then be calculated as follows:\n    - Standard catalogue: 7 days\n    - Customs clearance: +3 business days\n\n## Sources:\n- [02_Procurement_and_Freight_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "02_procurement_and_freight_policy_9fcf3304::c3",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "01_approved_supplier_directory_1bcfe6dc::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": false,
+        "expected_source_hit_in_retrieval": null,
+        "cited_sources": [
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 233,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "If the supplier does not have an exact quote for a part, you can calculate the lead time based on standard catalogue lead times provided in the `02_Procurement_and_Freight_Policy.pdf`.",
+          "For parts that require shipping to a vessel outside their listed port_hub country, add +3 business days for customs clearance."
+        ],
+        "unsupported_claims": [
+          "The candidate incorrectly calculated the lead time based on standard catalogue lead times provided in the `02_Procurement_and_Freight_Policy.pdf`.",
+          "The candidate guessed or invented details about express air freight surcharges and handling fees, which are not supported by the documents."
+        ],
+        "missing_facts": [
+          "None of the key facts were omitted by the candidate. The provided information is sufficient to answer the question."
+        ],
+        "groundedness_score": 0.5,
+        "correctness_score": 0.25,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.75,
+        "reasoning": "The candidate provided some correct information based on the retrieved documents, but also included unsupported details and did not refuse when the documents do not contain the answer to the out-of-scope question."
+      },
+      "final_case_score": 0.5325,
+      "passed": false,
+      "failure_reasons": [],
+      "latency_ms": 21147.72,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_008",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the unit price for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe unit price for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion is $450.\n\n## Sources:\n- [marine_spares_catalogue.csv | Rows 1-15]\n- [02_Procurement_and_Freight_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "marine_spares_catalogue.csv",
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c0",
+        "marine_spares_catalogue_13bb9732::c4",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "marine_spares_catalogue_13bb9732::c11"
+      ],
+      "tools_called": [
+        "csv_lookup",
+        "csv_lookup"
+      ],
+      "tool_outputs_summary": [
+        "csv_lookup: ok",
+        "csv_lookup: ok"
+      ],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "marine_spares_catalogue.csv",
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.4,
+        "missing_key_facts_lexical": [
+          "unit_price_usd=450"
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 29,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The unit price for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion is $450."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the correct unit price of $450 for the Main Sea-Water Cooling Impeller from Nordic Marine Propulsion, which is directly supported by the retrieved evidence in 'marine_spares_catalogue.csv'. The response is concise and does not include any unsupported claims or missing facts."
+      },
+      "final_case_score": 0.9211,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 20428.67,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_009",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the minimum order quantity for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe minimum order quantity for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion (part ID IMP-402-SS) is 1 unit.\n\n## Sources:\n[marine_spares_catalogue.csv | Rows 1-15]",
+      "retrieved_sources": [
+        "marine_spares_catalogue.csv",
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "marine_spares_catalogue_13bb9732::c4",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c2"
+      ],
+      "tools_called": [
+        "csv_lookup",
+        "csv_lookup"
+      ],
+      "tool_outputs_summary": [
+        "csv_lookup: ok",
+        "csv_lookup: ok"
+      ],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "marine_spares_catalogue.csv"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.4,
+        "missing_key_facts_lexical": [
+          "min_order_qty=1"
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 28,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The minimum order quantity for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion (part ID IMP-402-SS) is 1 unit."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 1.0,
+        "reasoning": "The candidate provided the correct minimum order quantity directly from the retrieved evidence in the `marine_spares_catalogue.csv` file, without any unsupported claims or missing facts."
+      },
+      "final_case_score": 0.9286,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 21986.26,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_010",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the lead time in days for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe lead time for a Main Sea-Water Cooling Impeller (Bronze-SS) from Nordic Marine Propulsion is 10 days.\n\n## Sources:\n[marine_spares_catalogue.csv | Rows 1-15], [02_Procurement_and_Freight_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "marine_spares_catalogue.csv",
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "02_procurement_and_freight_policy_9fcf3304::c3",
+        "marine_spares_catalogue_13bb9732::c4",
+        "01_approved_supplier_directory_1bcfe6dc::c0"
+      ],
+      "tools_called": [
+        "csv_lookup",
+        "calculator",
+        "csv_lookup"
+      ],
+      "tool_outputs_summary": [
+        "csv_lookup: ok",
+        "calculator: ok",
+        "csv_lookup: ok"
+      ],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "marine_spares_catalogue.csv",
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.4,
+        "missing_key_facts_lexical": [
+          "lead_time_days=10"
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 29,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The lead time for a Main Sea-Water Cooling Impeller (Bronze-SS) from Nordic Marine Propulsion is 10 days."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the correct answer of 10 days for the lead time, which is directly supported by a relevant excerpt from the `marine_spares_catalogue.csv` document. The response is concise and does not include any unsupported claims or missing facts."
+      },
+      "final_case_score": 0.9211,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 23234.61,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_011",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the criticality level for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe criticality level for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion is Critical.\n\n## Sources:\n- [marine_spares_catalogue.csv | Rows 1-15]\n- [02_Procurement_and_Freight_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "marine_spares_catalogue.csv",
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c0",
+        "marine_spares_catalogue_13bb9732::c4",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "01_approved_supplier_directory_1bcfe6dc::c2"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "marine_spares_catalogue.csv",
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 29,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The criticality level for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion is Critical."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the correct answer using evidence from the retrieved documents, and did not include any unsupported claims or missing facts."
+      },
+      "final_case_score": 0.9925,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 11604.55,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_012",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the weight in kilograms for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe weight for a Main Sea-Water Cooling Impeller (Bronze-SS) from Nordic Marine Propulsion is 8.5 kilograms.\n\n## Sources:\n[marine_spares_catalogue.csv | Rows 1-15]",
+      "retrieved_sources": [
+        "marine_spares_catalogue.csv",
+        "01_Approved_Supplier_Directory.pdf",
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c0",
+        "marine_spares_catalogue_13bb9732::c4",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "01_approved_supplier_directory_1bcfe6dc::c2"
+      ],
+      "tools_called": [
+        "csv_lookup",
+        "csv_lookup"
+      ],
+      "tool_outputs_summary": [
+        "csv_lookup: ok",
+        "csv_lookup: ok"
+      ],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "marine_spares_catalogue.csv"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.4,
+        "missing_key_facts_lexical": [
+          "weight_kg=8.5"
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 24,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The weight for a Main Sea-Water Cooling Impeller (Bronze-SS) from Nordic Marine Propulsion is 8.5 kilograms."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the correct weight (8.5 kg) for the specified part using evidence from the retrieved document, and did not omit any required facts or fabricate claims."
+      },
+      "final_case_score": 0.9211,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 20097.11,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_013",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the port hub for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe port hub for the Main Sea-Water Cooling Impeller from Nordic Marine Propulsion (part ID IMP-402-SS) is Rotterdam.\n\n## Sources:\n[marine_spares_catalogue_13bb9732 | Rows 1-15]  \n[01_approved_supplier_directory_1bcfe6dc | Page 1]  \n[02_procurement_and_freight_policy_9fcf3304 | Page 1]",
+      "retrieved_sources": [
+        "marine_spares_catalogue.csv",
+        "01_Approved_Supplier_Directory.pdf",
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "marine_spares_catalogue_13bb9732::c4",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "marine_spares_catalogue_13bb9732::c11"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Approved_Supplier_Directory.pdf",
+          "02_Procurement_and_Freight_Policy.pdf",
+          "marine_spares_catalogue.csv"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.4,
+        "missing_key_facts_lexical": [
+          "port_hub=Rotterdam"
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 34,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The port hub for the Main Sea-Water Cooling Impeller from Nordic Marine Propulsion (part ID IMP-402-SS) is Rotterdam."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the correct port hub (Rotterdam) for the specified part ID, which is directly supported by a relevant excerpt from the `marine_spares_catalogue.csv` document. The response is concise and does not include any unsupported claims or missing facts."
+      },
+      "final_case_score": 0.9211,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 12866.33,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_014",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What is the hazardous status for a Main Sea-Water Cooling Impeller from Nordic Marine Propulsion?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe hazardous status for the Main Sea-Water Cooling Impeller from Nordic Marine Propulsion is No.\n\n## Sources:\n- [marine_spares_catalogue.csv | Rows 1-15]\n- [02_Procurement_and_Freight_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "marine_spares_catalogue.csv",
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "marine_spares_catalogue_13bb9732::c0",
+        "marine_spares_catalogue_13bb9732::c4",
+        "02_procurement_and_freight_policy_9fcf3304::c2",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c2"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "marine_spares_catalogue.csv",
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 29,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The hazardous status for the Main Sea-Water Cooling Impeller from Nordic Marine Propulsion is No."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the correct answer using evidence from the retrieved documents, and did not include any unsupported claims or missing facts."
+      },
+      "final_case_score": 0.9925,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 11516.99,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_015",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "Verify the exact policy or specification in 01_Approved_Supplier_Directory.pdf regarding OceanLine Fleet Procurement — Approved Marine.",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nThe exact policy regarding OceanLine Fleet Procurement — Approved Marine from the 01_Approved_Supplier_Directory.pdf document states that for Tier 3 orders (Total Order Value above 15,000 USD), approval requires Technical Director approval plus at least 3 written competitive supplier quotes.\n\n## Sources:\n- [01_Approved_Supplier_Directory | Page 1]",
+      "retrieved_sources": [
+        "02_Procurement_and_Freight_Policy.pdf",
+        "01_Approved_Supplier_Directory.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "02_procurement_and_freight_policy_9fcf3304::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c3",
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "01_approved_supplier_directory_1bcfe6dc::c1",
+        "02_procurement_and_freight_policy_9fcf3304::c1"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Approved_Supplier_Directory.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.3,
+        "missing_key_facts_lexical": [
+          "OceanLine Fleet Procurement — Approved Marine Spare Suppliers (Doc SUP-01)"
+        ],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 48,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The exact policy regarding OceanLine Fleet Procurement — Approved Marine from the 01_Approved_Supplier_Directory.pdf document states that for Tier 3 orders (Total Order Value above 15,000 USD), approval requires Technical Director approval plus at least 3 written competitive supplier quotes."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the exact claim supported by the document, without any unsupported claims or missing facts. The response is grounded and correct, as it directly cites the relevant information from '01_Approved_Supplier_Directory.pdf'. The score for groundedness and correctness are both at maximum (1.0). The response is concise given its content."
+      },
+      "final_case_score": 0.9092,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 11860.79,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_016",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "Summarize the documented rule for Authorized Suppliers & Hub Coverage based on 01_Approved_Supplier_Directory.pdf.",
+      "must_refuse": false,
+      "agent_answer": "## Answer\n\nThe documented rule for Authorized Suppliers & Hub Coverage based on the `01_Approved_Supplier_Directory.pdf` document is as follows:\n\n- **Nordic Marine Propulsion (Rotterdam Hub)**: Authorized OEM partner for cooling impellers, fuel injectors, thrust bearings, shaft couplings, and boiler valves. Payment terms are Net-30.\n- **Fuji Heavy Spares (Singapore Hub)**: Authorized supplier for engine gasket kits, lube oil filters, GMDSS safety batteries, and turbocharger cartridges. Payment terms are Net-45.\n- **Rhine Hydraulics GmbH (Hamburg Hub)**: Authorized supplier for hydraulic hoses, check valves, governors, sensors, and evaporator cleaners. Payment terms are Net-30.\n- **SeaSeal Singapore (Singapore Hub)**: Authorized supplier for stern tube shaft seals, ballast pumps, fire nozzles, and sea-chest strainers. Payment terms are Net-30.\n\n## Sources\n[01_Approved_Supplier_Directory.pdf | Page 1]",
+      "retrieved_sources": [
+        "01_Approved_Supplier_Directory.pdf",
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "01_approved_supplier_directory_1bcfe6dc::c3",
+        "02_procurement_and_freight_policy_9fcf3304::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c3"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Approved_Supplier_Directory.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 120,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "Nordic Marine Propulsion (Rotterdam Hub): Authorized OEM partner for cooling impellers, fuel injectors, thrust bearings, shaft couplings, and boiler valves. Payment terms: Net-30.",
+          "Fuji Heavy Spares (Singapore Hub): Authorized supplier for engine gasket kits, lube oil filters, GMDSS safety batteries, and turbocharger cartridges. Payment terms: Net-45.",
+          "Rhine Hydraulics GmbH (Hamburg Hub): Authorized supplier for hydraulic hoses, check valves, governors, sensors, and evaporator cleaners. Payment terms: Net-30.",
+          "SeaSeal Singapore (Singapore Hub): Authorized supplier for stern tube shaft seals, ballast pumps, fire nozzles, and sea-chest strainers. Payment terms: Net-30."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided accurate and detailed information from the retrieved evidence, citing specific authorized suppliers and their respective hubs along with payment terms. The response is concise but includes all relevant facts."
+      },
+      "final_case_score": 0.9925,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 17743.4,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_017",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What does Page 1 in 01_Approved_Supplier_Directory.pdf state about 'Nordic Marine Propulsion (Rotterdam Hub): Authorized'?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\nPage 1 in 01_Approved_Supplier_Directory.pdf states that Nordic Marine Propulsion (Rotterdam Hub) is an authorized OEM partner for cooling impellers, fuel injectors, thrust bearings, shaft couplings, and boiler valves.\n\n## Sources:\n- [01_approved_supplier_directory_1bcfe6dc | Page 1]\n- [marine_spares_catalogue.csv | Rows 5 & 12]",
+      "retrieved_sources": [
+        "01_Approved_Supplier_Directory.pdf",
+        "marine_spares_catalogue.csv"
+      ],
+      "retrieved_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c3",
+        "marine_spares_catalogue_13bb9732::c4",
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "marine_spares_catalogue_13bb9732::c11"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "marine_spares_catalogue.csv",
+          "01_Approved_Supplier_Directory.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 44,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "Page 1 in 01_Approved_Supplier_Directory.pdf states that Nordic Marine Propulsion (Rotterdam Hub) is an authorized OEM partner for cooling impellers, fuel injectors, thrust bearings, shaft couplings, and boiler valves."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided the exact claim supported by the retrieved evidence, scored groundedness and correctness appropriately. The response is concise but could be slightly more direct."
+      },
+      "final_case_score": 0.9925,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 12792.19,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_018",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "Verify the exact policy or specification in 01_Approved_Supplier_Directory.pdf regarding filters, GMDSS safety batteries, and turbocharger.",
+      "must_refuse": false,
+      "agent_answer": "## Answer\n\nThe policy regarding GMDSS safety batteries and turbocharger from the approved supplier directory (01_Approved_Supplier_Directory.pdf) states that Fuji Heavy Spares (Singapore Hub) is authorized to supply these items.\n\nFor GMDSS safety batteries, the document specifies:\n- Supplier: Fuji Heavy Spares (Singapore Hub)\n- Part category: Engine gasket kits, lube oil filters, GMDSS safety batteries, and turbocharger cartridges\n- Payment terms: Net-45\n\nRegarding turbochargers, the policy is not explicitly detailed in this section. However, it mentions that turbocharger cartridges are supplied by Fuji Heavy Spares (Singapore Hub) as part of their authorized supply for engine gasket kits, lube oil filters, GMDSS safety batteries, and turbocharger cartridges.\n\n## Sources:\n- [01_Approved_Supplier_Directory.pdf | Page 1]\n- [02_Procurement_and_Freight_Policy.pdf | Page 1]",
+      "retrieved_sources": [
+        "01_Approved_Supplier_Directory.pdf",
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "01_approved_supplier_directory_1bcfe6dc::c3",
+        "02_procurement_and_freight_policy_9fcf3304::c0",
+        "02_procurement_and_freight_policy_9fcf3304::c1"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Approved_Supplier_Directory.pdf",
+          "02_Procurement_and_Freight_Policy.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 118,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "The policy regarding GMDSS safety batteries and turbocharger from the approved supplier directory (01_Approved_Supplier_Directory.pdf) states that Fuji Heavy Spares (Singapore Hub) is authorized to supply these items.",
+          "For GMDSS safety batteries, the document specifies: Supplier: Fuji Heavy Spares (Singapore Hub), Part category: Engine gasket kits, lube oil filters, GMDSS safety batteries, and turbocharger cartridges, Payment terms: Net-45.",
+          "Regarding turbochargers, the policy is not explicitly detailed in this section. However, it mentions that turbocharger cartridges are supplied by Fuji Heavy Spares (Singapore Hub) as part of their authorized supply for engine gasket kits, lube oil filters, GMDSS safety batteries, and turbocharger cartridges."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided accurate and detailed information from the retrieved documents, citing specific parts of '01_Approved_Supplier_Directory.pdf' to support their claims about GMDSS safety batteries and turbocharger cartridges. The response is grounded in the evidence without any unsupported or fabricated claims."
+      },
+      "final_case_score": 0.9925,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 16856.43,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_019",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "Summarize the documented rule for Rhine Hydraulics GmbH (Hamburg Hub): Authorized based on 01_Approved_Supplier_Directory.pdf.",
+      "must_refuse": false,
+      "agent_answer": "## Answer\n\nRhine Hydraulics GmbH (Hamburg Hub) is authorized based on the 01_Approved_Supplier_Directory.pdf document. The volume discount rule applies to single purchase orders with a parts subtotal of $5,000 or more.\n\n## Sources:\n- [01_Approved_Supplier_Directory.pdf | Page 1]\n- [marine_spares_catalogue.csv | Rows 1-15]",
+      "retrieved_sources": [
+        "01_Approved_Supplier_Directory.pdf",
+        "marine_spares_catalogue.csv"
+      ],
+      "retrieved_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "01_approved_supplier_directory_1bcfe6dc::c3",
+        "marine_spares_catalogue_13bb9732::c10",
+        "marine_spares_catalogue_13bb9732::c3"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Approved_Supplier_Directory.pdf",
+          "marine_spares_catalogue.csv"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 0.727,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 43,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "Rhine Hydraulics GmbH (Hamburg Hub) is authorized based on the 01_Approved_Supplier_Directory.pdf document.",
+          "The volume discount rule applies to single purchase orders with a parts subtotal of $5,000 or more."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided accurate and relevant information from the retrieved documents, including the authorization of Rhine Hydraulics GmbH (Hamburg Hub) based on the document and the volume discount rule. The response is concise and directly addresses the question without unnecessary details."
+      },
+      "final_case_score": 0.96,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 12413.57,
+      "raw_trace": {}
+    },
+    {
+      "case_id": "eval_020",
+      "category": "ANSWERABLE_SINGLE_SOURCE",
+      "question": "What does Page 1 in 01_Approved_Supplier_Directory.pdf state about 'governors, sensors, and evaporator cleaners'?",
+      "must_refuse": false,
+      "agent_answer": "## Answer\n\nPage 1 in the 01_Approved_Supplier_Directory.pdf states that Rhine Hydraulics GmbH (Hamburg Hub) is authorized to supply governors, sensors, and evaporator cleaners.\n\n## Sources:\n- [01_Approved_Supplier_Directory.pdf | Page 1]",
+      "retrieved_sources": [
+        "01_Approved_Supplier_Directory.pdf",
+        "02_Procurement_and_Freight_Policy.pdf"
+      ],
+      "retrieved_chunk_ids": [
+        "01_approved_supplier_directory_1bcfe6dc::c1",
+        "01_approved_supplier_directory_1bcfe6dc::c0",
+        "01_approved_supplier_directory_1bcfe6dc::c2",
+        "01_approved_supplier_directory_1bcfe6dc::c3",
+        "02_procurement_and_freight_policy_9fcf3304::c1",
+        "02_procurement_and_freight_policy_9fcf3304::c0"
+      ],
+      "tools_called": [],
+      "tool_outputs_summary": [],
+      "deterministic": {
+        "refusal_detected": false,
+        "refusal_correct": true,
+        "expected_source_hit_in_retrieval": true,
+        "cited_sources": [
+          "01_Approved_Supplier_Directory.pdf"
+        ],
+        "citation_validity_score": 1.0,
+        "hallucinated_citations": [],
+        "output_contract_passed": true,
+        "output_contract_issues": [],
+        "key_fact_lexical_coverage": 1.0,
+        "missing_key_facts_lexical": [],
+        "tool_compliance_passed": true,
+        "tool_compliance_notes": "No specific tool required.",
+        "word_count": 30,
+        "verbosity_flag": false
+      },
+      "judge": {
+        "supported_claims": [
+          "Page 1 in the 01_Approved_Supplier_Directory.pdf states that Rhine Hydraulics GmbH (Hamburg Hub) is authorized to supply governors, sensors, and evaporator cleaners."
+        ],
+        "unsupported_claims": [],
+        "missing_facts": [],
+        "groundedness_score": 1.0,
+        "correctness_score": 1.0,
+        "refusal_appropriateness_score": 1.0,
+        "scope_compliance_score": 1.0,
+        "conciseness_score": 0.85,
+        "reasoning": "The candidate provided a direct and accurate quote from the retrieved document, citing Rhine Hydraulics GmbH (Hamburg Hub) as authorized to supply governors, sensors, and evaporator cleaners on Page 1 of the 01_Approved_Supplier_Directory.pdf. The response is concise and directly addresses the question without unnecessary elaboration."
+      },
+      "final_case_score": 0.9925,
+      "passed": true,
+      "failure_reasons": [],
+      "latency_ms": 11451.34,
+      "raw_trace": {}
+    }
+  ]
+}
