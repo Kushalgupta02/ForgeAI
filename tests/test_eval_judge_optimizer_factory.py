@@ -369,3 +369,37 @@ def test_end_to_end_orchestrator_and_regression_mode(tmp_path: Path) -> None:
     )
     assert reg_report.total_cases == len(artifacts.eval_suite.cases)
     assert (tmp_path / "reg_out" / "regression_report.md").exists()
+
+
+def test_orchestrator_packages_partial_iter0_when_budget_expires(tmp_path: Path) -> None:
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "leave.md").write_text(
+        "# Leave Policy\nShore staff receive 24 days annual paid leave and 10 sick days per year.\n"
+        "Unused annual leave carryover cap is 5 days.\n",
+        encoding="utf-8",
+    )
+    (docs / "travel.md").write_text(
+        "# Travel Policy\nDomestic travel meal per diem is 65 USD per day.\n",
+        encoding="utf-8",
+    )
+    settings = ForgeSettings.from_env()
+    settings.enable_tournament = True
+    settings.eval_count = 20
+    # Call budget allows intake + eval gen + >=6 eval cases in Iter 0, then hits limit before finishing all 20
+    # It must reserve/skip tournament and still package agent_definition.yaml + final_report.md honestly!
+    settings.max_llm_calls = 35
+    sim_llm = _AdaptiveSimLLM()
+    out_dir = tmp_path / "partial_run"
+    orch = FactoryOrchestrator(settings=settings, primary_llm=sim_llm, judge_llm=sim_llm)
+    artifacts = orch.run_end_to_end(
+        brief="Build an HR policy assistant covering leave and travel reimbursement.",
+        document_dir=docs,
+        output_dir=out_dir,
+        unattended=True,
+        run_id="partial_budget_test",
+    )
+    assert (out_dir / "agent_definition.yaml").exists()
+    assert (out_dir / "final_report.md").exists()
+    assert 5 <= artifacts.scorecards[0].total_cases < 20
+    assert "Stopped early during Iteration 0" in artifacts.optimization_history.stop_reason

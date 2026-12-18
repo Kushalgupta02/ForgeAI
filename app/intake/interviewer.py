@@ -9,7 +9,7 @@ from typing import Callable, Optional
 
 from pydantic import BaseModel, Field
 
-from app.llm.client import BaseLLMClient, FATAL_LLM_ERRORS
+from app.llm.client import BaseLLMClient, FATAL_LLM_ERRORS, LLMRateLimitError
 from app.llm.models import LLMMessage
 from schemas.documents import DocumentCapabilityMap
 from schemas.requirements import ClarifyingAnswer, ClarifyingQuestion, RequirementsSpec
@@ -70,7 +70,7 @@ class IntakeInterviewer:
                     max_tokens=1100,
                 )
                 return parsed.questions[:max_q]
-            except FATAL_LLM_ERRORS:
+            except (FATAL_LLM_ERRORS + (LLMRateLimitError,)):
                 raise
             except Exception:
                 pass
@@ -191,7 +191,7 @@ class IntakeInterviewer:
                 if not spec.agent_name.strip():
                     spec.agent_name = _slug_name_from_brief(brief)
                 return spec
-            except FATAL_LLM_ERRORS:
+            except (FATAL_LLM_ERRORS + (LLMRateLimitError,)):
                 raise
             except Exception:
                 pass

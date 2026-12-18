@@ -9,7 +9,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
-from app.llm.client import BaseLLMClient, FATAL_LLM_ERRORS
+from app.llm.client import BaseLLMClient, FATAL_LLM_ERRORS, LLMRateLimitError
 from app.llm.models import LLMMessage
 from app.retrieval.retriever import HybridRetriever
 from app.tools.registry import ToolRegistry
@@ -223,7 +223,7 @@ class GroundabilityGuard:
                     if a.support_level != "SUPPORTED"
                 ]
                 refined_notes = parsed.refined_scope_notes
-            except FATAL_LLM_ERRORS:
+            except (FATAL_LLM_ERRORS + (LLMRateLimitError,)):
                 raise
             except Exception:
                 pass

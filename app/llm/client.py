@@ -30,6 +30,8 @@ _PACE_LOCK = threading.Lock()
 _LAST_CALL_BY_ENDPOINT: dict[tuple[str, str], float] = {}
 _ENDPOINT_TOKEN_STATE: dict[tuple[str, str], tuple[int, float]] = {}  # (remaining_tokens, reset_at_monotonic)
 _DURATION_PART_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(ms|h|m|s)?", re.IGNORECASE)
+_ZERO_LIMIT_RE = re.compile(r"\blimit\s*[:=]\s*0\b", re.IGNORECASE)
+_BODY_RETRY_RE = re.compile(r"retry\s+(?:in|after)\s+(\d+(?:\.\d+)?\s*(?:ms|h|m|s)?)", re.IGNORECASE)
 
 _RETRYABLE_NETWORK_ERRORS = (
     httpx.ConnectError,
@@ -105,6 +107,40 @@ def _extract_http_error_detail(response: httpx.Response, api_key: Optional[str] 
         except Exception:
             detail = ""
     return _sanitize_error_text(detail, api_key=api_key)
+
+
+def _extract_body_rate_limit_hints(response: httpx.Response) -> tuple[bool, Optional[float]]:
+    """Inspect full unclipped 429 JSON/text for zero-limit flags or body retry delays (e.g. Gemini)."""
+    raw_texts: list[str] = []
+    retry_delay: Optional[float] = None
+    try:
+        payload = response.json()
+        if isinstance(payload, dict):
+            err_obj = payload.get("error")
+            if isinstance(err_obj, dict):
+                if err_obj.get("message"):
+                    raw_texts.append(str(err_obj["message"]))
+                details = err_obj.get("details")
+                if isinstance(details, list):
+                    for item in details:
+                        if isinstance(item, dict):
+                            if item.get("retryDelay") and retry_delay is None:
+                                retry_delay = parse_reset_duration(item.get("retryDelay"))
+                            raw_texts.append(json.dumps(item, ensure_ascii=False))
+    except Exception:
+        pass
+    try:
+        if response.text:
+            raw_texts.append(response.text)
+    except Exception:
+        pass
+    joined = "\n".join(raw_texts)
+    zero_limit = bool(_ZERO_LIMIT_RE.search(joined))
+    if retry_delay is None:
+        m = _BODY_RETRY_RE.search(joined)
+        if m:
+            retry_delay = parse_reset_duration(m.group(1))
+    return zero_limit, retry_delay
 
 
 def parse_reset_duration(raw: Any) -> Optional[float]:
@@ -209,6 +245,13 @@ def _classify_exception(
         detail = _extract_http_error_detail(exc.response, api_key=config.api_key)
         retry_after = parse_retry_after(exc.response.headers)
         if status == 429:
+            zero_limit, body_retry_delay = _extract_body_rate_limit_hints(exc.response)
+            if zero_limit:
+                msg = (
+                    f"Provider quota limit is 0 (HTTP 429) for {target}; verify model availability or project quota. "
+                    f"{detail}"
+                ).strip()
+                return False, "http_429_zero_quota_limit", None, LLMQuotaExhaustedError(msg)
             rem_req = _header_get(exc.response.headers, "x-ratelimit-remaining-requests")
             reset_req = parse_reset_duration(_header_get(exc.response.headers, "x-ratelimit-reset-requests"))
             if rem_req is not None and str(rem_req).strip() == "0" and reset_req is not None and reset_req > 120.0:
@@ -221,6 +264,8 @@ def _classify_exception(
                 tok_reset = parse_reset_duration(_header_get(exc.response.headers, "x-ratelimit-reset-tokens"))
                 if tok_reset is not None and tok_reset <= 90.0:
                     retry_after = tok_reset
+                elif body_retry_delay is not None:
+                    retry_after = body_retry_delay
             if retry_after is not None and retry_after > 90.0:
                 msg = (
                     f"Provider rate limit (HTTP 429) for {target} requested Retry-After={retry_after:.0f}s, "
@@ -708,7 +753,8 @@ class GeminiLLMClient(BaseLLMClient):
         if not candidates:
             raise LLMError("Gemini endpoint returned no candidates.")
         parts = (candidates[0].get("content") or {}).get("parts") or []
-        content = "".join(p.get("text", "") for p in parts)
+        non_thought = [p.get("text", "") for p in parts if not p.get("thought")]
+        content = "".join(non_thought if any(t.strip() for t in non_thought) else [p.get("text", "") for p in parts])
         meta = data.get("usageMetadata") or {}
         pt = int(meta.get("promptTokenCount") or 0)
         ct = int(meta.get("candidatesTokenCount") or 0)

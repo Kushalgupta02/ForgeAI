@@ -544,3 +544,53 @@ def test_regression_stratified_selection_spans_categories() -> None:
     sub = select_stratified_cases(cases, max_cases=3)
     assert [c.id for c in sub] == ["c1", "c3", "c4"]
     assert len(select_stratified_cases(cases, max_cases=None)) == 4
+
+
+def test_gemini_zero_limit_fails_fast_and_body_retry_delay_parsed(monkeypatch) -> None:
+    from app.llm.client import LLMQuotaExhaustedError
+
+    sleeps: list[float] = []
+    monkeypatch.setattr("app.llm.client.time.sleep", lambda sec: sleeps.append(sec))
+
+    # Case 1: Gemini 'limit: 0' in verbose JSON message must fail on attempt 1 cleanly
+    cfg = ModelEndpointConfig(
+        provider="gemini",
+        model="gemini-3.5-flash",
+        base_url="https://generativelanguage.googleapis.com/v1beta",
+        api_key="AIzaDummySecretKeyTest1234567890",
+        max_retries=4,
+    )
+    zero_client = _ScriptedEventLLM(
+        config=cfg,
+        outcomes=[
+            _make_http_status_error(
+                429,
+                json_body={
+                    "error": {
+                        "message": ("You exceeded your current quota " + ("x" * 290) + " * Quota exceeded for metric: tokens, limit: 0")
+                    }
+                },
+            ),
+            "Must not retry",
+        ],
+    )
+    with pytest.raises(LLMQuotaExhaustedError):
+        zero_client.chat([LLMMessage(role="user", content="hi")])
+    assert zero_client.calls == 1
+    assert sleeps == []
+
+    # Case 2: Gemini body 'Please retry in 12.5s' without Retry-After header honors ~12.5s delay
+    delay_client = _ScriptedEventLLM(
+        config=cfg.model_copy(update={"base_url": "https://gemini-delay-test.example.com/v1beta"}),
+        outcomes=[
+            _make_http_status_error(
+                429,
+                json_body={"error": {"message": "Rate limit exceeded. Please retry in 12.5s."}},
+            ),
+            "Recovered Gemini",
+        ],
+    )
+    resp = delay_client.chat([LLMMessage(role="user", content="hi")])
+    assert resp.content == "Recovered Gemini"
+    assert len(sleeps) == 1
+    assert 12.5 <= sleeps[0] <= 13.0

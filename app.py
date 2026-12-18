@@ -624,26 +624,45 @@ def main() -> None:
                 st.error("Upload at least one file or provide a valid local document folder path.")
                 return
 
+            intake_status = st.status("Inspecting brief & documents...", expanded=True)
+            orch = FactoryOrchestrator(settings=settings)
+            prev_retry_cb = orch.primary_llm.on_retry
+
+            def _ui_intake_progress(stage_name: str, message: str) -> None:
+                intake_status.write(f"**{stage_name}:** {message}")
+
+            def _ui_intake_retry(info: dict[str, object]) -> None:
+                intake_status.warning(
+                    f"Provider retry {info.get('attempt')}/{info.get('max_attempts')} "
+                    f"({info.get('reason')}, waiting {info.get('delay_seconds')}s): {info.get('error')}"
+                )
+                if prev_retry_cb:
+                    prev_retry_cb(info)
+
+            orch.primary_llm.on_retry = _ui_intake_retry
             try:
-                with st.spinner("Ingesting documents, building capability map, and checking groundability..."):
-                    orch = FactoryOrchestrator(settings=settings)
-                    ctx = orch.stage_intake_and_groundability(
-                        brief=brief.strip(),
-                        document_dir=target_docs,
-                        output_dir=settings.artifacts_root / "runs" / run_id,
-                        unattended=True,
-                        run_id=run_id,
-                    )
-                    st.session_state["intake_ctx"] = ctx
-                    st.session_state["orch"] = orch
-                    if unattended_fast and ctx.groundability.can_proceed:
-                        st.session_state["approved_reqs"] = ctx.requirements
-                        st.session_state["factory_step"] = 5
-                    else:
-                        st.session_state["factory_step"] = 2
-                    st.rerun()
+                ctx = orch.stage_intake_and_groundability(
+                    brief=brief.strip(),
+                    document_dir=target_docs,
+                    output_dir=settings.artifacts_root / "runs" / run_id,
+                    unattended=True,
+                    run_id=run_id,
+                    progress_cb=_ui_intake_progress,
+                )
+                intake_status.update(label="Document inspection & groundability complete!", state="complete")
+                st.session_state["intake_ctx"] = ctx
+                st.session_state["orch"] = orch
+                if unattended_fast and ctx.groundability.can_proceed:
+                    st.session_state["approved_reqs"] = ctx.requirements
+                    st.session_state["factory_step"] = 5
+                else:
+                    st.session_state["factory_step"] = 2
+                st.rerun()
             except Exception as exc:
+                intake_status.update(label="Intake & document analysis failed", state="error")
                 st.error(f"Intake & document analysis failed: {exc}")
+            finally:
+                orch.primary_llm.on_retry = prev_retry_cb
 
     # STEP 2: Document Intelligence
     elif step == 2:
@@ -745,6 +764,11 @@ def main() -> None:
         scope = c2.text_area("Scope", value=reqs.scope, height=80)
         must_answer = st.text_area("Must-Answer Topics (one per line)", value="\n".join(reqs.must_answer_topics), height=100)
         must_refuse = st.text_area("Must-Refuse Topics (one per line)", value="\n".join(reqs.must_refuse_topics), height=100)
+        run_tournament_opt = st.checkbox(
+            "Run Prompt Tournament before Iteration 0 (stretch goal — adds ~18 LLM calls)",
+            value=bool(settings.enable_tournament and not is_cloud_env),
+            help="Benchmarks 3 prompt strategies on 3 cases first. Uncheck for faster local/free-tier Factory runs.",
+        )
 
         if g.can_proceed and st.button("Approve & Launch Factory →", type="primary"):
             edited = reqs.model_copy(deep=True)
@@ -757,6 +781,7 @@ def main() -> None:
             edited.approved_by_human = True
             edited.human_edit_notes = "Reviewed and approved in ForgeAI Web UI."
             st.session_state["approved_reqs"] = edited
+            st.session_state["run_tournament_flag"] = run_tournament_opt
             st.session_state["factory_step"] = 5
             st.rerun()
 
@@ -765,6 +790,8 @@ def main() -> None:
         ctx = st.session_state["intake_ctx"]
         orch = st.session_state["orch"]
         approved_reqs = st.session_state.get("approved_reqs", ctx.requirements)
+        if "run_tournament_flag" in st.session_state:
+            orch.settings.enable_tournament = bool(st.session_state["run_tournament_flag"])
 
         st.subheader("Step 5 — Autonomous Agent Factory Running")
         status_box = st.status("Executing ForgeAI Pipeline...", expanded=True)
@@ -775,6 +802,23 @@ def main() -> None:
             stages_seen.append(f"[{stage_name}] {message}")
             status_box.write(f"**{stage_name}:** {message}")
             log_placeholder.code("\n".join(stages_seen[-12:]))
+
+        prev_p_retry = orch.primary_llm.on_retry
+        prev_j_retry = orch.judge_llm.on_retry
+
+        def _ui_step5_retry(info: dict[str, object]) -> None:
+            msg = (
+                f"Retry {info.get('attempt')}/{info.get('max_attempts')} "
+                f"({info.get('reason')}, wait {info.get('delay_seconds')}s): {info.get('error')}"
+            )
+            stages_seen.append(f"[LLM_RETRY] {msg}")
+            status_box.warning(msg)
+            log_placeholder.code("\n".join(stages_seen[-12:]))
+            if prev_p_retry:
+                prev_p_retry(info)
+
+        orch.primary_llm.on_retry = _ui_step5_retry
+        orch.judge_llm.on_retry = _ui_step5_retry
 
         try:
             artifacts = orch.stage_build_optimize_and_package(
@@ -792,6 +836,9 @@ def main() -> None:
             if st.button("← Return to Step 1"):
                 st.session_state["factory_step"] = 1
                 st.rerun()
+        finally:
+            orch.primary_llm.on_retry = prev_p_retry
+            orch.judge_llm.on_retry = prev_j_retry
 
     # STEP 6: Results Dashboard
     elif step == 6:

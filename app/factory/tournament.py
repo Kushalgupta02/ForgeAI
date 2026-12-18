@@ -8,7 +8,7 @@ from typing import Optional
 from app.generator.prompt_builder import build_tournament_variants
 from app.judge.hybrid_judge import HybridJudge
 from app.llm.budget import BudgetExhaustedError, BudgetTracker
-from app.llm.client import BaseLLMClient
+from app.llm.client import BaseLLMClient, LLMAuthenticationError, LLMClientRequestError, LLMError
 from app.runner.agent_runner import AgentRunner
 from schemas.agent_definition import AgentDefinition
 from schemas.documents import ParsedDocument
@@ -48,7 +48,7 @@ def run_prompt_tournament(
     agent_llm: BaseLLMClient,
     judge: HybridJudge,
     budget: Optional[BudgetTracker] = None,
-    subset_size: int = 4,
+    subset_size: int = 3,
     seed: int = 42,
 ) -> tuple[AgentDefinition, PromptTournamentResult]:
     """Evaluate 3 candidate prompt strategies empirically and apply the winning prompt."""
@@ -91,7 +91,9 @@ def run_prompt_tournament(
         rng.shuffle(cases_for_cand)
         try:
             sc = judge.evaluate_cases(runner=runner, cases=cases_for_cand, iteration=0)
-        except BudgetExhaustedError:
+        except (LLMAuthenticationError, LLMClientRequestError):
+            raise
+        except (BudgetExhaustedError, LLMError):
             break
 
         cand_record = PromptTournamentCandidate(

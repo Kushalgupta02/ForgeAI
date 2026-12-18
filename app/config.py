@@ -75,7 +75,7 @@ def _default_model_for(provider: ProviderType, base_url: str = "") -> str:
             return "openai/gpt-oss-20b"
         return "gpt-4o-mini"
     if provider == "gemini":
-        return "gemini-2.5-flash"
+        return "gemini-3.5-flash-lite"
     if provider == "anthropic":
         return "claude-3-5-haiku-latest"
     return "qwen2.5:3b"
@@ -125,8 +125,8 @@ class ForgeSettings(BaseModel):
     min_improvement_delta: float = 0.015
     max_llm_calls: int = 400
     max_tokens: int = 600_000
-    max_seconds: int = 900
-    eval_count: int = 24
+    max_seconds: int = 1800
+    eval_count: int = 20
     enable_tournament: bool = True
 
     @classmethod
@@ -195,7 +195,7 @@ class ForgeSettings(BaseModel):
             min_improvement_delta=_env_float("FORGEAI_MIN_IMPROVEMENT_DELTA", 0.015),
             max_llm_calls=_env_int("FORGEAI_MAX_LLM_CALLS", 400),
             max_tokens=_env_int("FORGEAI_MAX_TOKENS", 600_000),
-            max_seconds=_env_int("FORGEAI_MAX_SECONDS", 900),
+            max_seconds=_env_int("FORGEAI_MAX_SECONDS", 1800),
             eval_count=max(_env_int("FORGEAI_EVAL_COUNT", 20), 20),
             enable_tournament=_env_bool("FORGEAI_ENABLE_TOURNAMENT", True),
         )
@@ -231,9 +231,25 @@ class ForgeSettings(BaseModel):
             # When switching provider/endpoint without an explicit model, switch away from old-provider defaults cleanly
             prev_default = _default_model_for(old_provider, old_base)
             new_default_model = _default_model_for(updated.primary_llm.provider, updated.primary_llm.base_url)
-            if updated.primary_llm.model in {prev_default, "qwen2.5:3b", "llama-3.1-8b-instant", "openai/gpt-oss-20b"}:
+            if updated.primary_llm.model in {
+                prev_default,
+                "qwen2.5:3b",
+                "llama-3.1-8b-instant",
+                "openai/gpt-oss-20b",
+                "gemini-2.5-flash",
+                "gemini-3.5-flash",
+                "gemini-3.5-flash-lite",
+            }:
                 updated.primary_llm.model = new_default_model
-            if updated.judge_llm.model in {prev_default, "qwen2.5:3b", "llama-3.1-8b-instant", "openai/gpt-oss-20b"}:
+            if updated.judge_llm.model in {
+                prev_default,
+                "qwen2.5:3b",
+                "llama-3.1-8b-instant",
+                "openai/gpt-oss-20b",
+                "gemini-2.5-flash",
+                "gemini-3.5-flash",
+                "gemini-3.5-flash-lite",
+            }:
                 updated.judge_llm.model = new_default_model
 
         if api_key and api_key.strip():

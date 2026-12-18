@@ -8,7 +8,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
-from app.llm.client import BaseLLMClient, FATAL_LLM_ERRORS
+from app.llm.client import BaseLLMClient, FATAL_LLM_ERRORS, LLMRateLimitError
 from app.llm.models import LLMMessage
 from schemas.documents import (
     DocumentCapability,
@@ -173,7 +173,7 @@ def build_document_capability_map(
             for gap in enriched.known_gaps:
                 if gap and gap not in known_gaps:
                     known_gaps.append(gap)
-        except FATAL_LLM_ERRORS:
+        except (FATAL_LLM_ERRORS + (LLMRateLimitError,)):
             raise
         except Exception:
             # Keep deterministic capability map if LLM enrichment fails on small/unstable models

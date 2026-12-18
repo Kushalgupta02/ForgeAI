@@ -114,6 +114,61 @@ def _compute_hybrid_case_score(
     return round(score, 4), passed, failures
 
 
+def build_scorecard_from_results(
+    results: list[CaseEvaluationResult],
+    iteration: int = 0,
+) -> IterationScorecard:
+    """Aggregate completed CaseEvaluationResult records into an IterationScorecard."""
+    n = max(1, len(results))
+    passed_n = sum(1 for r in results if r.passed)
+    overall_score = round(sum(r.final_case_score for r in results) / n, 4)
+    groundedness = round(sum(r.judge.groundedness_score for r in results) / n, 4)
+    correctness = round(sum(r.judge.correctness_score for r in results) / n, 4)
+    refusal_acc = round(
+        sum(1 for r in results if r.deterministic.refusal_correct) / n, 4
+    )
+    cit_val = round(sum(r.deterministic.citation_validity_score for r in results) / n, 4)
+    contract_rate = round(
+        sum(1 for r in results if r.deterministic.output_contract_passed) / n, 4
+    )
+    tool_rate = round(
+        sum(1 for r in results if r.deterministic.tool_compliance_passed) / n, 4
+    )
+    avg_lat = round(sum(r.latency_ms for r in results) / n, 2)
+
+    by_cat_map: dict[str, list[CaseEvaluationResult]] = {}
+    for r in results:
+        by_cat_map.setdefault(r.category, []).append(r)
+
+    by_cat = [
+        CategoryScoreSummary(
+            category=cat,
+            total=len(items),
+            passed=sum(1 for it in items if it.passed),
+            pass_rate=round(sum(1 for it in items if it.passed) / len(items), 4),
+            avg_score=round(sum(it.final_case_score for it in items) / len(items), 4),
+        )
+        for cat, items in sorted(by_cat_map.items())
+    ]
+
+    return IterationScorecard(
+        iteration=iteration,
+        total_cases=len(results),
+        passed_cases=passed_n,
+        pass_rate=round(passed_n / n, 4),
+        overall_score=overall_score,
+        groundedness=groundedness,
+        correctness=correctness,
+        refusal_accuracy=refusal_acc,
+        citation_validity=cit_val,
+        output_contract_rate=contract_rate,
+        tool_compliance_rate=tool_rate,
+        avg_latency_ms=avg_lat,
+        by_category=by_cat,
+        results=results,
+    )
+
+
 class HybridJudge:
     """Runs an AgentRunner across an EvalSuite and produces a full IterationScorecard."""
 
@@ -125,6 +180,7 @@ class HybridJudge:
         runner: AgentRunner,
         cases: list[EvalCase],
         iteration: int = 0,
+        partial_results_out: Optional[list[CaseEvaluationResult]] = None,
     ) -> IterationScorecard:
         corpus_filenames = [d.filename for d in runner.documents]
         results: list[CaseEvaluationResult] = []
@@ -143,40 +199,41 @@ class HybridJudge:
                         f"Aborted evaluation after {consecutive_api_failures} consecutive provider errors: {exc}"
                     ) from exc
                 reason_msg = f"Transient provider error after retries: {str(exc)[:180]}"
-                results.append(
-                    CaseEvaluationResult(
-                        case_id=case.id,
-                        category=case.category,
-                        question=case.question,
-                        must_refuse=case.must_refuse,
-                        agent_answer="[TRANSIENT_PROVIDER_ERROR_AFTER_RETRIES]",
-                        retrieved_sources=[],
-                        retrieved_chunk_ids=[],
-                        tools_called=[],
-                        tool_outputs_summary=[],
-                        deterministic=DeterministicChecks(
-                            refusal_correct=False,
-                            output_contract_passed=False,
-                            output_contract_issues=[reason_msg],
-                            tool_compliance_passed=True,
-                        ),
-                        judge=JudgeVerdict(
-                            supported_claims=[],
-                            unsupported_claims=[],
-                            missing_facts=case.key_facts,
-                            groundedness_score=0.0,
-                            correctness_score=0.0,
-                            refusal_appropriateness_score=0.0,
-                            scope_compliance_score=0.0,
-                            conciseness_score=0.0,
-                            reasoning=reason_msg,
-                        ),
-                        final_case_score=0.0,
-                        passed=False,
-                        failure_reasons=[reason_msg],
-                        latency_ms=0.0,
-                    )
+                case_res = CaseEvaluationResult(
+                    case_id=case.id,
+                    category=case.category,
+                    question=case.question,
+                    must_refuse=case.must_refuse,
+                    agent_answer="[TRANSIENT_PROVIDER_ERROR_AFTER_RETRIES]",
+                    retrieved_sources=[],
+                    retrieved_chunk_ids=[],
+                    tools_called=[],
+                    tool_outputs_summary=[],
+                    deterministic=DeterministicChecks(
+                        refusal_correct=False,
+                        output_contract_passed=False,
+                        output_contract_issues=[reason_msg],
+                        tool_compliance_passed=True,
+                    ),
+                    judge=JudgeVerdict(
+                        supported_claims=[],
+                        unsupported_claims=[],
+                        missing_facts=case.key_facts,
+                        groundedness_score=0.0,
+                        correctness_score=0.0,
+                        refusal_appropriateness_score=0.0,
+                        scope_compliance_score=0.0,
+                        conciseness_score=0.0,
+                        reasoning=reason_msg,
+                    ),
+                    final_case_score=0.0,
+                    passed=False,
+                    failure_reasons=[reason_msg],
+                    latency_ms=0.0,
                 )
+                results.append(case_res)
+                if partial_results_out is not None:
+                    partial_results_out.append(case_res)
                 continue
 
             det = run_deterministic_checks(
@@ -205,81 +262,41 @@ class HybridJudge:
                 judge_unsupported_claims=verdict.unsupported_claims,
             )
 
-            results.append(
-                CaseEvaluationResult(
-                    case_id=case.id,
-                    category=case.category,
-                    question=case.question,
-                    must_refuse=case.must_refuse,
-                    agent_answer=turn.answer,
-                    retrieved_sources=turn.retrieval.source_filenames,
-                    retrieved_chunk_ids=turn.retrieval.chunk_ids,
-                    tools_called=turn.used_tools,
-                    tool_outputs_summary=[
-                        f"{t.tool_name}: {'ok' if t.success else t.error}" for t in turn.tool_calls
-                    ],
-                    deterministic=det,
-                    judge=verdict,
-                    final_case_score=final_score,
-                    passed=passed,
-                    failure_reasons=failure_reasons,
-                    latency_ms=turn.latency_ms,
-                )
+            case_res = CaseEvaluationResult(
+                case_id=case.id,
+                category=case.category,
+                question=case.question,
+                must_refuse=case.must_refuse,
+                agent_answer=turn.answer,
+                retrieved_sources=turn.retrieval.source_filenames,
+                retrieved_chunk_ids=turn.retrieval.chunk_ids,
+                tools_called=turn.used_tools,
+                tool_outputs_summary=[
+                    f"{t.tool_name}: {'ok' if t.success else t.error}" for t in turn.tool_calls
+                ],
+                deterministic=det,
+                judge=verdict,
+                final_case_score=final_score,
+                passed=passed,
+                failure_reasons=failure_reasons,
+                latency_ms=turn.latency_ms,
             )
+            results.append(case_res)
+            if partial_results_out is not None:
+                partial_results_out.append(case_res)
 
-        n = max(1, len(results))
-        passed_n = sum(1 for r in results if r.passed)
-        overall_score = round(sum(r.final_case_score for r in results) / n, 4)
-        groundedness = round(sum(r.judge.groundedness_score for r in results) / n, 4)
-        correctness = round(sum(r.judge.correctness_score for r in results) / n, 4)
-        refusal_acc = round(
-            sum(1 for r in results if r.deterministic.refusal_correct) / n, 4
-        )
-        cit_val = round(sum(r.deterministic.citation_validity_score for r in results) / n, 4)
-        contract_rate = round(
-            sum(1 for r in results if r.deterministic.output_contract_passed) / n, 4
-        )
-        tool_rate = round(
-            sum(1 for r in results if r.deterministic.tool_compliance_passed) / n, 4
-        )
-        avg_lat = round(sum(r.latency_ms for r in results) / n, 2)
-
-        by_cat_map: dict[str, list[CaseEvaluationResult]] = {}
-        for r in results:
-            by_cat_map.setdefault(r.category, []).append(r)
-
-        by_cat = [
-            CategoryScoreSummary(
-                category=cat,
-                total=len(items),
-                passed=sum(1 for it in items if it.passed),
-                pass_rate=round(sum(1 for it in items if it.passed) / len(items), 4),
-                avg_score=round(sum(it.final_case_score for it in items) / len(items), 4),
-            )
-            for cat, items in sorted(by_cat_map.items())
-        ]
-
-        return IterationScorecard(
-            iteration=iteration,
-            total_cases=len(results),
-            passed_cases=passed_n,
-            pass_rate=round(passed_n / n, 4),
-            overall_score=overall_score,
-            groundedness=groundedness,
-            correctness=correctness,
-            refusal_accuracy=refusal_acc,
-            citation_validity=cit_val,
-            output_contract_rate=contract_rate,
-            tool_compliance_rate=tool_rate,
-            avg_latency_ms=avg_lat,
-            by_category=by_cat,
-            results=results,
-        )
+        return build_scorecard_from_results(results, iteration=iteration)
 
     def evaluate_suite(
         self,
         runner: AgentRunner,
         suite: EvalSuite,
         iteration: int = 0,
+        partial_results_out: Optional[list[CaseEvaluationResult]] = None,
     ) -> IterationScorecard:
-        return self.evaluate_cases(runner=runner, cases=suite.cases, iteration=iteration)
+        return self.evaluate_cases(
+            runner=runner,
+            cases=suite.cases,
+            iteration=iteration,
+            partial_results_out=partial_results_out,
+        )

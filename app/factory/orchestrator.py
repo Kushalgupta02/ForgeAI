@@ -16,9 +16,16 @@ from app.ingestion.parsers import ingest_directory
 from app.intake.checkpoint import run_cli_checkpoint
 from app.intake.groundability import GroundabilityGuard, apply_groundability_refinements
 from app.intake.interviewer import IntakeInterviewer
-from app.judge.hybrid_judge import HybridJudge
+from app.judge.hybrid_judge import HybridJudge, build_scorecard_from_results
 from app.llm.budget import BudgetExhaustedError, BudgetTracker
-from app.llm.client import BaseLLMClient, create_factory_clients
+from app.llm.client import (
+    BaseLLMClient,
+    LLMAuthenticationError,
+    LLMClientRequestError,
+    LLMError,
+    LLMRateLimitError,
+    create_factory_clients,
+)
 from app.observability.logger import RunObserver, generate_run_id
 from app.optimizer.critic import diagnose_scorecard
 from app.optimizer.patcher import apply_targeted_patches
@@ -27,7 +34,7 @@ from app.runner.agent_runner import AgentRunner
 from app.tools.selector import select_tools_for_agent
 from schemas.agent_definition import AgentDefinition
 from schemas.documents import DocumentCapabilityMap, IngestionResult
-from schemas.evaluation import EvalSuite, IterationScorecard
+from schemas.evaluation import CaseEvaluationResult, EvalSuite, IterationScorecard
 from schemas.groundability import GroundabilityReport
 from schemas.optimization import (
     IterationRecord,
@@ -166,8 +173,13 @@ class FactoryOrchestrator:
         provided_answers: Optional[dict[str, str]] = None,
         input_fn: Optional[Callable[[str], str]] = None,
         run_id: Optional[str] = None,
+        progress_cb: Optional[Callable[[str, str], None]] = None,
     ) -> IntakeContext:
         """Stages 1–4: Ingest docs, build capability map, interview, check groundability."""
+        def _notify(stage: str, msg: str) -> None:
+            if progress_cb:
+                progress_cb(stage, msg)
+
         rid = run_id or self.observer.run_id or generate_run_id()
         self.observer.run_id = rid
         out_dir = Path(output_dir or (self.settings.artifacts_root / "runs" / rid))
@@ -182,6 +194,7 @@ class FactoryOrchestrator:
         )
 
         # 1. Ingestion
+        _notify("INGESTION", f"Parsing documents in `{doc_path.name}`...")
         ingestion = ingest_directory(doc_path)
         self.observer.emit(
             "INGESTION_COMPLETE",
@@ -196,6 +209,7 @@ class FactoryOrchestrator:
         _write_json(out_dir / "ingestion_summary.json", ingestion)
 
         # 2. Document Capability Map
+        _notify("CAPABILITY_MAP", f"Building Document Capability Map ({len(ingestion.documents)} doc(s))...")
         cap_map = build_document_capability_map(ingestion, llm=self.primary_llm)
         _write_json(out_dir / "document_capability_map.json", cap_map)
         self.observer.emit(
@@ -206,6 +220,7 @@ class FactoryOrchestrator:
         )
 
         # 3. Intake Interviewer
+        _notify("QUESTIONS", "Generating targeted clarifying questions (0–5)...")
         interviewer = IntakeInterviewer(llm=self.primary_llm)
         questions = interviewer.generate_questions(brief, cap_map, max_questions=5)
         qa_list = interviewer.collect_answers(
@@ -216,6 +231,7 @@ class FactoryOrchestrator:
         )
         _write_json(out_dir / "intake_questions.json", {"questions": [q.model_dump() for q in questions], "answers": [a.model_dump() for a in qa_list]})
 
+        _notify("REQUIREMENTS", "Synthesizing structured RequirementsSpec...")
         requirements = interviewer.synthesize_requirements(brief, cap_map, qa_list)
         self.observer.emit(
             "INTAKE_COMPLETE",
@@ -224,6 +240,7 @@ class FactoryOrchestrator:
         )
 
         # 4. Groundability Guard
+        _notify("GROUNDABILITY", "Checking requested capabilities against documents & tools...")
         guard = GroundabilityGuard(llm=self.primary_llm)
         groundability = guard.assess(brief, requirements, cap_map, ingestion.documents)
         refined_reqs = apply_groundability_refinements(requirements, groundability)
@@ -328,27 +345,52 @@ class FactoryOrchestrator:
 
         judge = HybridJudge(judge_llm=self.judge_llm)
 
-        # 8. Optional Stretch Goal: Empirical Prompt Tournament
+        # 8. Optional Stretch Goal: Empirical Prompt Tournament (budget-reserved & fail-safe)
         tournament_result: Optional[PromptTournamentResult] = None
         if self.settings.enable_tournament:
-            _notify("Prompt Tournament", "Benchmarking 3 candidate system prompt strategies...")
-            agent_def, tournament_result = run_prompt_tournament(
-                base_definition=agent_def,
-                documents=ctx.ingestion.documents,
-                document_dir=ctx.document_dir,
-                eval_suite=eval_suite,
-                agent_llm=self.primary_llm,
-                judge=judge,
-                budget=self.budget,
-            )
-            _write_json(out_dir / "prompt_tournament.json", tournament_result)
-            self.observer.emit(
-                "PROMPT_TOURNAMENT_COMPLETE",
-                tournament_result.selection_rationale,
-                stage="generator",
-            )
+            rem_secs = self.budget.max_seconds - self.budget.elapsed_seconds
+            rem_calls = self.budget.max_llm_calls - self.budget.llm_calls
+            min_reserve_secs = min(300.0, self.budget.max_seconds * 0.45)
+            if rem_secs < min_reserve_secs or rem_calls < 60:
+                msg = (
+                    f"Skipped Prompt Tournament to preserve budget ({rem_secs:.0f}s, {rem_calls} calls left) "
+                    "for core evaluation and optimization."
+                )
+                _notify("Prompt Tournament", msg)
+                tournament_result = PromptTournamentResult(enabled=False, selection_rationale=msg)
+                _write_json(out_dir / "prompt_tournament.json", tournament_result)
+                self.observer.emit("EARLY_STOP_TRIGGERED", msg, stage="generator")
+            else:
+                _notify("Prompt Tournament", "Benchmarking 3 candidate system prompt strategies...")
+                try:
+                    agent_def, tournament_result = run_prompt_tournament(
+                        base_definition=agent_def,
+                        documents=ctx.ingestion.documents,
+                        document_dir=ctx.document_dir,
+                        eval_suite=eval_suite,
+                        agent_llm=self.primary_llm,
+                        judge=judge,
+                        budget=self.budget,
+                    )
+                except (LLMAuthenticationError, LLMClientRequestError):
+                    raise
+                except (BudgetExhaustedError, LLMError) as exc:
+                    msg = f"Prompt Tournament stopped gracefully ({exc}); retaining baseline prompt."
+                    _notify("Prompt Tournament", msg)
+                    tournament_result = PromptTournamentResult(
+                        enabled=True,
+                        winner_variant_id="variant_balanced",
+                        selection_rationale=msg,
+                    )
+                    self.observer.emit("EARLY_STOP_TRIGGERED", msg, stage="generator")
+                _write_json(out_dir / "prompt_tournament.json", tournament_result)
+                self.observer.emit(
+                    "PROMPT_TOURNAMENT_COMPLETE",
+                    tournament_result.selection_rationale,
+                    stage="generator",
+                )
 
-        # 9. Initial Full Evaluation
+        # 9. Initial Full Evaluation (preserve completed cases if budget expires late in Iter 0)
         _notify("Testing", "Running initial full evaluation suite (Iteration 0)...")
         runner = AgentRunner(
             definition=agent_def,
@@ -357,7 +399,26 @@ class FactoryOrchestrator:
             llm=self.primary_llm,
         )
         scorecards: list[IterationScorecard] = []
-        sc0 = judge.evaluate_suite(runner=runner, suite=eval_suite, iteration=0)
+        partial_iter0: list[CaseEvaluationResult] = []
+        skip_opt_reason: Optional[str] = None
+        try:
+            sc0 = judge.evaluate_suite(
+                runner=runner,
+                suite=eval_suite,
+                iteration=0,
+                partial_results_out=partial_iter0,
+            )
+        except (BudgetExhaustedError, LLMRateLimitError) as exc:
+            if len(partial_iter0) < min(5, len(eval_suite.cases)):
+                raise
+            sc0 = build_scorecard_from_results(partial_iter0, iteration=0)
+            skip_opt_reason = (
+                f"Stopped early during Iteration 0 after completing {len(partial_iter0)}/{len(eval_suite.cases)} "
+                f"cases ({exc}); packaged completed results honestly."
+            )
+            _notify("Testing", skip_opt_reason)
+            self.observer.emit("EARLY_STOP_TRIGGERED", skip_opt_reason, stage="evaluation")
+
         scorecards.append(sc0)
         _write_json(out_dir / "eval_results_iter_0.json", sc0)
         self.observer.emit(
@@ -371,139 +432,147 @@ class FactoryOrchestrator:
         opt_records: list[IterationRecord] = []
         best_def = agent_def.model_copy(deep=True)
         best_scorecard = sc0
-        stop_reason = "Completed optimization budget."
+        stop_reason = skip_opt_reason or "Completed optimization budget."
         current_sc = sc0
 
-        for it in range(1, self.settings.max_iterations + 1):
-            ok_budget, budget_msg = self.budget.check_available()
-            if not ok_budget:
-                stop_reason = f"Early stop: {budget_msg}"
-                self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
-                break
+        if not skip_opt_reason:
+            for it in range(1, self.settings.max_iterations + 1):
+                ok_budget, budget_msg = self.budget.check_available()
+                if not ok_budget:
+                    stop_reason = f"Early stop: {budget_msg}"
+                    self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
+                    break
 
-            if current_sc.pass_rate >= 1.0 or (
-                current_sc.overall_score >= self.settings.target_score and current_sc.pass_rate >= 0.88
-            ):
-                stop_reason = (
-                    f"Target quality reached (score={current_sc.overall_score:.3f} >= {self.settings.target_score}, "
-                    f"pass_rate={current_sc.pass_rate:.1%})."
-                )
-                self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
-                break
-
-            _notify("Diagnosing", f"Iteration {it}: Classifying failures and diagnosing root causes...")
-            diagnoses, counts = diagnose_scorecard(current_sc, cases_by_id, llm=self.primary_llm)
-            self.observer.emit(
-                "FAILURES_CLASSIFIED",
-                f"Iteration {it} diagnosed {len(diagnoses)} failure(s): {counts}",
-                stage="critic",
-                details={"counts": counts},
-            )
-
-            results_by_id = {r.case_id: r for r in current_sc.results}
-            _notify("Optimizing", f"Iteration {it}: Applying targeted patches...")
-            patched_def, patches = apply_targeted_patches(
-                definition=agent_def,
-                diagnoses=diagnoses,
-                results_by_id=results_by_id,
-                cases_by_id=cases_by_id,
-                iteration=it,
-            )
-
-            if not patches:
-                stop_reason = f"Iteration {it}: No actionable targeted patches available (remaining cases may be EVAL_DEFECT or edge limits)."
-                opt_records.append(
-                    IterationRecord(
-                        iteration=it,
-                        diagnoses=diagnoses,
-                        failure_counts=counts,
-                        patches_applied=[],
-                        score_before=current_sc.overall_score,
-                        stopped_reason=stop_reason,
+                if current_sc.pass_rate >= 1.0 or (
+                    current_sc.overall_score >= self.settings.target_score and current_sc.pass_rate >= 0.88
+                ):
+                    stop_reason = (
+                        f"Target quality reached (score={current_sc.overall_score:.3f} >= {self.settings.target_score}, "
+                        f"pass_rate={current_sc.pass_rate:.1%})."
                     )
-                )
-                self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
-                break
+                    self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
+                    break
 
-            for p in patches:
+                _notify("Diagnosing", f"Iteration {it}: Classifying failures and diagnosing root causes...")
+                try:
+                    diagnoses, counts = diagnose_scorecard(current_sc, cases_by_id, llm=self.primary_llm)
+                except (LLMAuthenticationError, LLMClientRequestError):
+                    raise
+                except (BudgetExhaustedError, LLMRateLimitError) as exc:
+                    stop_reason = f"Early stop before Iteration {it} diagnosis: {exc}"
+                    self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
+                    break
                 self.observer.emit(
-                    "PATCH_APPLIED",
-                    f"[{p.patch_id}] Patched `{p.component_changed}` for {p.failure_categories}: {p.reason}",
-                    stage="optimizer",
-                    details={"failure_ids": p.failure_ids},
+                    "FAILURES_CLASSIFIED",
+                    f"Iteration {it} diagnosed {len(diagnoses)} failure(s): {counts}",
+                    stage="critic",
+                    details={"counts": counts},
                 )
 
-            patched_def.save_yaml(out_dir / f"agent_definition_iter_{it}.yaml")
-            runner.update_definition(patched_def)
+                results_by_id = {r.case_id: r for r in current_sc.results}
+                _notify("Optimizing", f"Iteration {it}: Applying targeted patches...")
+                patched_def, patches = apply_targeted_patches(
+                    definition=agent_def,
+                    diagnoses=diagnoses,
+                    results_by_id=results_by_id,
+                    cases_by_id=cases_by_id,
+                    iteration=it,
+                )
 
-            _notify("Testing", f"Iteration {it}: Re-running FULL evaluation suite for regression safety...")
-            try:
-                next_sc = judge.evaluate_suite(runner=runner, suite=eval_suite, iteration=it)
-            except BudgetExhaustedError as exc:
-                stop_reason = f"Early stop during Iteration {it} evaluation: {exc}"
-                opt_records.append(
-                    IterationRecord(
-                        iteration=it,
-                        diagnoses=diagnoses,
-                        failure_counts=counts,
-                        patches_applied=patches,
-                        score_before=current_sc.overall_score,
-                        stopped_reason=stop_reason,
+                if not patches:
+                    stop_reason = f"Iteration {it}: No actionable targeted patches available (remaining cases may be EVAL_DEFECT or edge limits)."
+                    opt_records.append(
+                        IterationRecord(
+                            iteration=it,
+                            diagnoses=diagnoses,
+                            failure_counts=counts,
+                            patches_applied=[],
+                            score_before=current_sc.overall_score,
+                            stopped_reason=stop_reason,
+                        )
                     )
+                    self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
+                    break
+
+                for p in patches:
+                    self.observer.emit(
+                        "PATCH_APPLIED",
+                        f"[{p.patch_id}] Patched `{p.component_changed}` for {p.failure_categories}: {p.reason}",
+                        stage="optimizer",
+                        details={"failure_ids": p.failure_ids},
+                    )
+
+                patched_def.save_yaml(out_dir / f"agent_definition_iter_{it}.yaml")
+                runner.update_definition(patched_def)
+
+                _notify("Testing", f"Iteration {it}: Re-running FULL evaluation suite for regression safety...")
+                try:
+                    next_sc = judge.evaluate_suite(runner=runner, suite=eval_suite, iteration=it)
+                except (BudgetExhaustedError, LLMRateLimitError) as exc:
+                    stop_reason = f"Early stop during Iteration {it} evaluation: {exc}"
+                    opt_records.append(
+                        IterationRecord(
+                            iteration=it,
+                            diagnoses=diagnoses,
+                            failure_counts=counts,
+                            patches_applied=patches,
+                            score_before=current_sc.overall_score,
+                            stopped_reason=stop_reason,
+                        )
+                    )
+                    self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
+                    break
+
+                reg_delta = _compute_regression_delta(current_sc, next_sc)
+                scorecards.append(next_sc)
+                _write_json(out_dir / f"eval_results_iter_{it}.json", next_sc)
+                self.observer.emit(
+                    "EVAL_RUN_COMPLETE",
+                    f"Iteration {it} complete: score={next_sc.overall_score:.3f} (delta={reg_delta.score_delta:+.3f}), "
+                    f"fixed={len(reg_delta.newly_fixed_ids)}, regressed={len(reg_delta.regressed_ids)}.",
+                    stage="evaluation",
+                    details=reg_delta.model_dump(),
                 )
-                self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
-                break
 
-            reg_delta = _compute_regression_delta(current_sc, next_sc)
-            scorecards.append(next_sc)
-            _write_json(out_dir / f"eval_results_iter_{it}.json", next_sc)
-            self.observer.emit(
-                "EVAL_RUN_COMPLETE",
-                f"Iteration {it} complete: score={next_sc.overall_score:.3f} (delta={reg_delta.score_delta:+.3f}), "
-                f"fixed={len(reg_delta.newly_fixed_ids)}, regressed={len(reg_delta.regressed_ids)}.",
-                stage="evaluation",
-                details=reg_delta.model_dump(),
-            )
-
-            rec = IterationRecord(
-                iteration=it,
-                diagnoses=diagnoses,
-                failure_counts=counts,
-                patches_applied=patches,
-                score_before=current_sc.overall_score,
-                score_after=next_sc.overall_score,
-                regression_delta=reg_delta,
-            )
-
-            # Keep best checkpoint; stop if no meaningful improvement or regression occurred
-            if next_sc.overall_score > best_scorecard.overall_score:
-                best_scorecard = next_sc
-                best_def = patched_def.model_copy(deep=True)
-            elif next_sc.overall_score < current_sc.overall_score - 0.02:
-                rec.stopped_reason = (
-                    f"Patch in iteration {it} caused net score regression ({reg_delta.score_delta:+.3f}); "
-                    "rolled back final artifact to previous higher-scoring definition."
+                rec = IterationRecord(
+                    iteration=it,
+                    diagnoses=diagnoses,
+                    failure_counts=counts,
+                    patches_applied=patches,
+                    score_before=current_sc.overall_score,
+                    score_after=next_sc.overall_score,
+                    regression_delta=reg_delta,
                 )
+
+                # Keep best checkpoint; stop if no meaningful improvement or regression occurred
+                if next_sc.overall_score > best_scorecard.overall_score:
+                    best_scorecard = next_sc
+                    best_def = patched_def.model_copy(deep=True)
+                elif next_sc.overall_score < current_sc.overall_score - 0.02:
+                    rec.stopped_reason = (
+                        f"Patch in iteration {it} caused net score regression ({reg_delta.score_delta:+.3f}); "
+                        "rolled back final artifact to previous higher-scoring definition."
+                    )
+                    opt_records.append(rec)
+                    stop_reason = rec.stopped_reason
+                    self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
+                    break
+
+                agent_def = patched_def
+                current_sc = next_sc
+
+                if abs(reg_delta.score_delta) < self.settings.min_improvement_delta and it < self.settings.max_iterations:
+                    rec.stopped_reason = (
+                        f"Improvement ({reg_delta.score_delta:+.3f}) below min delta ({self.settings.min_improvement_delta}); stopping early."
+                    )
+                    opt_records.append(rec)
+                    stop_reason = rec.stopped_reason
+                    self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
+                    break
+
                 opt_records.append(rec)
-                stop_reason = rec.stopped_reason
-                self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
-                break
-
-            agent_def = patched_def
-            current_sc = next_sc
-
-            if abs(reg_delta.score_delta) < self.settings.min_improvement_delta and it < self.settings.max_iterations:
-                rec.stopped_reason = (
-                    f"Improvement ({reg_delta.score_delta:+.3f}) below min delta ({self.settings.min_improvement_delta}); stopping early."
-                )
-                opt_records.append(rec)
-                stop_reason = rec.stopped_reason
-                self.observer.emit("EARLY_STOP_TRIGGERED", stop_reason, stage="optimizer")
-                break
-
-            opt_records.append(rec)
-        else:
-            stop_reason = f"Completed maximum {self.settings.max_iterations} optimization iterations."
+            else:
+                stop_reason = f"Completed maximum {self.settings.max_iterations} optimization iterations."
 
         opt_history = OptimizationHistory(
             max_iterations=self.settings.max_iterations,
@@ -606,6 +675,7 @@ class FactoryOrchestrator:
             provided_answers=provided_answers,
             input_fn=input_fn,
             run_id=run_id,
+            progress_cb=progress_cb,
         )
         checked_reqs = run_cli_checkpoint(
             requirements=ctx.requirements,
