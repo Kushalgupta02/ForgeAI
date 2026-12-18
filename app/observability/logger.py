@@ -16,6 +16,7 @@ _SECRET_PATTERNS = [
     re.compile(r"(Bearer\s+)[A-Za-z0-9._\-]{10,}", re.IGNORECASE),
     re.compile(r"(sk-[A-Za-z0-9_\-]{10,})"),
     re.compile(r"(AIza[0-9A-Za-z\-_]{20,})"),
+    re.compile(r"(AQ\.[0-9A-Za-z\-_]{20,})"),
     re.compile(r"(gsk_[A-Za-z0-9_\-]{10,})"),
     re.compile(r"(x-api-key[\"']?\s*[:=]\s*[\"']?)[^\"'\s,}]+", re.IGNORECASE),
 ]

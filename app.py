@@ -416,7 +416,11 @@ def main() -> None:
             )
             ov_model = st.text_input("Model Name", value="", placeholder="e.g. openai/gpt-oss-20b or qwen2.5:3b")
             ov_base = st.text_input("Base URL (optional)", value="", placeholder="e.g. https://api.groq.com/openai/v1")
-            ov_key = st.text_input("API Key (session-only, never stored)", value="", type="password")
+            ov_key = st.text_input(
+                "API Key(s) (session-only, comma-separated for failover)",
+                value="",
+                type="password",
+            )
 
         settings = base_settings.with_runtime_override(
             provider=None if ov_provider == "(Use Server Default)" else ov_provider,
@@ -429,7 +433,15 @@ def main() -> None:
         st.caption(f"Provider: `{settings.primary_llm.provider}`")
         st.caption(f"Model: `{settings.primary_llm.model}`")
         st.caption(f"Judge: `{settings.judge_llm.model}`")
-        key_status = "Configured" if settings.primary_llm.api_key else ("Local Ollama" if settings.primary_llm.provider == "ollama" else "Missing API Key")
+        configured_keys = settings.primary_llm.resolved_api_keys()
+        if len(configured_keys) > 1:
+            key_status = f"Configured ({len(configured_keys)} keys failover)"
+        elif configured_keys:
+            key_status = "Configured"
+        elif settings.primary_llm.provider == "ollama":
+            key_status = "Local Ollama"
+        else:
+            key_status = "Missing API Key"
         st.caption(f"Credentials: `{key_status}`")
         st.caption(f"Max Iterations: `{settings.max_iterations}` | Target: `{settings.target_score:.0%}`")
         if is_cloud_env and settings.primary_llm.provider == "ollama":

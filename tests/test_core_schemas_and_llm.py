@@ -594,3 +594,79 @@ def test_gemini_zero_limit_fails_fast_and_body_retry_delay_parsed(monkeypatch) -
     assert resp.content == "Recovered Gemini"
     assert len(sleeps) == 1
     assert 12.5 <= sleeps[0] <= 13.0
+
+
+def test_multi_key_failover_switches_on_429_without_sleeping_and_redacts_aq_keys(monkeypatch) -> None:
+    from app.config import ForgeSettings, parse_api_keys
+    from app.llm.client import LLMQuotaExhaustedError
+
+    assert parse_api_keys("keyA, keyB\nkeyA;keyC") == ["keyA", "keyB", "keyC"]
+
+    monkeypatch.setenv("FORGEAI_PROVIDER", "gemini")
+    monkeypatch.setenv("FORGEAI_MODEL", "gemini-3.5-flash-lite")
+    monkeypatch.setenv("FORGEAI_API_KEY", "AQ.DummyTestKeyAlpha1234567890")
+    monkeypatch.setenv("FORGEAI_API_KEYS", "AQ.DummyTestKeyBeta0987654321")
+    loaded = ForgeSettings.from_env()
+    assert loaded.primary_llm.resolved_api_keys() == [
+        "AQ.DummyTestKeyAlpha1234567890",
+        "AQ.DummyTestKeyBeta0987654321",
+    ]
+    assert loaded.primary_llm.redacted_dict()["api_keys_count"] == 2
+
+    sleeps: list[float] = []
+    monkeypatch.setattr("app.llm.client.time.sleep", lambda sec: sleeps.append(sec))
+
+    # Build client where Key 1 fails with 429 quota limit:0 -> immediately switches to Key 2 with 0 sleep
+    seen_keys: list[Optional[str]] = []
+
+    class _KeyAwareScriptedLLM(_ScriptedEventLLM):
+        def _raw_chat(self, messages, temperature=0.1, max_tokens=1200, json_mode=False):
+            seen_keys.append(self._current_api_key())
+            return super()._raw_chat(messages, temperature=temperature, max_tokens=max_tokens, json_mode=json_mode)
+
+    retry_events: list[dict] = []
+    cfg = ModelEndpointConfig(
+        provider="gemini",
+        model="gemini-3.5-flash-lite",
+        base_url="https://failover-test.example.com/v1beta",
+        api_key="AQ.DummyTestKeyAlpha1234567890",
+        api_keys=["AQ.DummyTestKeyAlpha1234567890", "AQ.DummyTestKeyBeta0987654321"],
+        max_retries=2,
+    )
+    client = _KeyAwareScriptedLLM(
+        config=cfg,
+        on_retry=retry_events.append,
+        outcomes=[
+            _make_http_status_error(
+                429,
+                json_body={"error": {"message": "Quota exceeded AQ.DummyTestKeyAlpha1234567890 limit: 0"}},
+            ),
+            "Success from Key 2",
+            "Subsequent call stays on Key 2",
+        ],
+    )
+    r1 = client.chat([LLMMessage(role="user", content="1")])
+    r2 = client.chat([LLMMessage(role="user", content="2")])
+    assert r1.content == "Success from Key 2"
+    assert r2.content == "Subsequent call stays on Key 2"
+    assert seen_keys == [
+        "AQ.DummyTestKeyAlpha1234567890",
+        "AQ.DummyTestKeyBeta0987654321",
+        "AQ.DummyTestKeyBeta0987654321",
+    ]
+    assert sleeps == []
+    assert any("failover_key_2" in str(ev["reason"]) for ev in retry_events)
+    assert all("AQ.DummyTestKey" not in str(ev["error"]) for ev in retry_events)
+
+    # If BOTH keys have exhausted quota, fail immediately cleanly with AQ. keys scrubbed
+    both_dead = _KeyAwareScriptedLLM(
+        config=cfg.model_copy(update={"base_url": "https://both-dead.example.com/v1beta", "max_retries": 0}),
+        outcomes=[
+            _make_http_status_error(429, json_body={"error": {"message": "limit: 0 on AQ.DummyTestKeyAlpha1234567890"}}),
+            _make_http_status_error(429, json_body={"error": {"message": "limit: 0 on AQ.DummyTestKeyBeta0987654321"}}),
+        ],
+    )
+    with pytest.raises(LLMQuotaExhaustedError) as exc_info:
+        both_dead.chat([LLMMessage(role="user", content="3")])
+    assert both_dead.calls == 2
+    assert "AQ.DummyTestKey" not in str(exc_info.value)

@@ -27,8 +27,9 @@ T = TypeVar("T", bound=BaseModel)
 logger = logging.getLogger(__name__)
 
 _PACE_LOCK = threading.Lock()
-_LAST_CALL_BY_ENDPOINT: dict[tuple[str, str], float] = {}
-_ENDPOINT_TOKEN_STATE: dict[tuple[str, str], tuple[int, float]] = {}  # (remaining_tokens, reset_at_monotonic)
+_LAST_CALL_BY_ENDPOINT: dict[tuple[str, str, int], float] = {}
+_ENDPOINT_TOKEN_STATE: dict[tuple[str, str, int], tuple[int, float]] = {}  # (remaining_tokens, reset_at_monotonic)
+_ACTIVE_KEY_INDEX: dict[tuple[str, str], int] = {}
 _DURATION_PART_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(ms|h|m|s)?", re.IGNORECASE)
 _ZERO_LIMIT_RE = re.compile(r"\blimit\s*[:=]\s*0\b", re.IGNORECASE)
 _BODY_RETRY_RE = re.compile(r"retry\s+(?:in|after)\s+(\d+(?:\.\d+)?\s*(?:ms|h|m|s)?)", re.IGNORECASE)
@@ -74,11 +75,17 @@ FATAL_LLM_ERRORS = (
 )
 
 
-def _sanitize_error_text(text: str, api_key: Optional[str] = None, max_len: int = 280) -> str:
+def _sanitize_error_text(
+    text: str,
+    api_key: Optional[str] = None,
+    api_keys: Optional[list[str]] = None,
+    max_len: int = 280,
+) -> str:
     """Strip any secrets or raw credentials and normalize error text for logs/UI."""
     cleaned = text or ""
-    if api_key:
-        cleaned = cleaned.replace(api_key, "[REDACTED]")
+    for secret in [*(api_keys or []), api_key]:
+        if secret:
+            cleaned = cleaned.replace(secret, "[REDACTED]")
     cleaned = scrub_secrets(cleaned)
     cleaned = " ".join(cleaned.split())
     if len(cleaned) > max_len:
@@ -86,7 +93,11 @@ def _sanitize_error_text(text: str, api_key: Optional[str] = None, max_len: int 
     return cleaned
 
 
-def _extract_http_error_detail(response: httpx.Response, api_key: Optional[str] = None) -> str:
+def _extract_http_error_detail(
+    response: httpx.Response,
+    api_key: Optional[str] = None,
+    api_keys: Optional[list[str]] = None,
+) -> str:
     """Extract a concise, secret-scrubbed error detail from an HTTP error response."""
     detail = ""
     try:
@@ -106,7 +117,7 @@ def _extract_http_error_detail(response: httpx.Response, api_key: Optional[str] 
             detail = response.text or ""
         except Exception:
             detail = ""
-    return _sanitize_error_text(detail, api_key=api_key)
+    return _sanitize_error_text(detail, api_key=api_key, api_keys=api_keys)
 
 
 def _extract_body_rate_limit_hints(response: httpx.Response) -> tuple[bool, Optional[float]]:
@@ -232,8 +243,10 @@ def compute_backoff_delay(
 def _classify_exception(
     exc: Exception,
     config: ModelEndpointConfig,
+    api_keys: Optional[list[str]] = None,
 ) -> tuple[bool, str, Optional[float], LLMError]:
     """Determine whether an LLM failure is transient/retryable and build a clean error."""
+    keys = api_keys if api_keys is not None else config.resolved_api_keys()
     if isinstance(exc, LLMAuthenticationError):
         return False, "auth_error", None, exc
     if isinstance(exc, LLMClientRequestError):
@@ -242,7 +255,7 @@ def _classify_exception(
     target = f"{config.provider}:{config.model}"
     if isinstance(exc, httpx.HTTPStatusError):
         status = exc.response.status_code
-        detail = _extract_http_error_detail(exc.response, api_key=config.api_key)
+        detail = _extract_http_error_detail(exc.response, api_key=config.api_key, api_keys=keys)
         retry_after = parse_retry_after(exc.response.headers)
         if status == 429:
             zero_limit, body_retry_delay = _extract_body_rate_limit_hints(exc.response)
@@ -296,15 +309,15 @@ def _classify_exception(
         return True, "read_timeout", None, LLMError(msg)
 
     if isinstance(exc, _RETRYABLE_NETWORK_ERRORS):
-        clean = _sanitize_error_text(str(exc), api_key=config.api_key)
+        clean = _sanitize_error_text(str(exc), api_key=config.api_key, api_keys=keys)
         msg = f"Network/transport error for {target} ({type(exc).__name__}): {clean}"
         return True, type(exc).__name__, None, LLMError(msg)
 
     if isinstance(exc, LLMError):
-        clean = _sanitize_error_text(str(exc), api_key=config.api_key)
+        clean = _sanitize_error_text(str(exc), api_key=config.api_key, api_keys=keys)
         return True, "provider_empty_or_transient_error", None, LLMError(clean)
 
-    clean = _sanitize_error_text(str(exc), api_key=config.api_key)
+    clean = _sanitize_error_text(str(exc), api_key=config.api_key, api_keys=keys)
     return False, type(exc).__name__, None, LLMError(f"LLM call failed ({target}): {clean}")
 
 
@@ -350,6 +363,34 @@ class BaseLLMClient(ABC):
     ) -> LLMResponse:
         """Execute a single provider chat request."""
 
+    def _endpoint_key(self) -> tuple[str, str]:
+        return (str(self.config.provider), str(self.config.base_url).rstrip("/"))
+
+    def _current_api_key_with_index(self) -> tuple[Optional[str], int]:
+        keys = self.config.resolved_api_keys()
+        if not keys:
+            return None, 0
+        ep = self._endpoint_key()
+        with _PACE_LOCK:
+            idx = _ACTIVE_KEY_INDEX.get(ep, 0) % len(keys)
+        return keys[idx], idx
+
+    def _current_api_key(self) -> Optional[str]:
+        key, _ = self._current_api_key_with_index()
+        return key
+
+    def _advance_api_key(self, failed_idx: int) -> Optional[int]:
+        keys = self.config.resolved_api_keys()
+        if len(keys) <= 1:
+            return None
+        ep = self._endpoint_key()
+        with _PACE_LOCK:
+            cur = _ACTIVE_KEY_INDEX.get(ep, 0) % len(keys)
+            if cur == failed_idx:
+                cur = (failed_idx + 1) % len(keys)
+                _ACTIVE_KEY_INDEX[ep] = cur
+            return cur
+
     def _record_rate_limit_headers(self, headers: Mapping[str, Any] | None) -> None:
         """Record standard OpenAI/Groq token-bucket headers so subsequent calls pace proactively."""
         rem_raw = _header_get(headers, "x-ratelimit-remaining-tokens")
@@ -363,14 +404,16 @@ class BaseLLMClient(ABC):
         reset_secs = parse_reset_duration(reset_raw)
         if reset_secs is None:
             return
-        key = (str(self.config.provider), str(self.config.base_url).rstrip("/"))
+        _, idx = self._current_api_key_with_index()
+        key = (*self._endpoint_key(), idx)
         with _PACE_LOCK:
             _ENDPOINT_TOKEN_STATE[key] = (rem_tokens, time.monotonic() + min(reset_secs, 65.0))
 
     def _pace_if_needed(self, messages: Optional[list[LLMMessage]] = None, max_tokens: int = 1200) -> None:
-        """Enforce optional call spacing and header-guided TPM pacing per endpoint."""
+        """Enforce optional call spacing and header-guided TPM pacing per endpoint+key."""
         interval = float(getattr(self.config, "min_call_interval_seconds", 0.0) or 0.0)
-        key = (str(self.config.provider), str(self.config.base_url).rstrip("/"))
+        _, idx = self._current_api_key_with_index()
+        key = (*self._endpoint_key(), idx)
         est_tokens = 0
         if messages:
             est_tokens = sum(_estimate_tokens(m.content) for m in messages) + min(max_tokens, 650) + 120
@@ -417,7 +460,11 @@ class BaseLLMClient(ABC):
         delay: float,
         err: LLMError,
     ) -> None:
-        safe_msg = _sanitize_error_text(str(err), api_key=self.config.api_key)
+        safe_msg = _sanitize_error_text(
+            str(err),
+            api_key=self.config.api_key,
+            api_keys=self.config.resolved_api_keys(),
+        )
         logger.warning(
             "ForgeAI LLM retry %s/%s for %s:%s (%s), sleeping %.2fs: %s",
             attempt + 1,
@@ -452,22 +499,29 @@ class BaseLLMClient(ABC):
         json_mode: bool = False,
         retries: Optional[int] = None,
     ) -> LLMResponse:
-        """Call chat completion with pacing, budget guards, and 429/5xx/network retries."""
+        """Call chat completion with pacing, budget guards, multi-key failover, and 429/5xx retries."""
         max_retries = (
             max(0, int(getattr(self.config, "max_retries", 4)))
             if retries is None
             else max(0, int(retries))
         )
+        all_keys = self.config.resolved_api_keys()
         read_timeout_retries = 0
+        backoff_attempts = 0
+        attempted_keys: set[int] = set()
         last_wrapped_err: Optional[LLMError] = None
+        max_loop_iters = max_retries + 1 + max(0, len(all_keys) - 1)
 
-        for attempt in range(max_retries + 1):
+        for _step in range(max_loop_iters):
             if self.budget is not None:
                 ok, reason = self.budget.check_available()
                 if not ok:
                     raise BudgetExhaustedError(reason or "Budget exhausted")
 
             self._pace_if_needed(messages=messages, max_tokens=max_tokens)
+            _, current_key_idx = self._current_api_key_with_index()
+            if all_keys:
+                attempted_keys.add(current_key_idx)
 
             try:
                 response = self._raw_chat(
@@ -491,23 +545,41 @@ class BaseLLMClient(ABC):
             except BudgetExhaustedError:
                 raise
             except Exception as exc:
-                retryable, reason, retry_after, wrapped_err = _classify_exception(exc, self.config)
+                retryable, reason, retry_after, wrapped_err = _classify_exception(
+                    exc, self.config, api_keys=all_keys
+                )
+                if (
+                    len(all_keys) > 1
+                    and len(attempted_keys) < len(all_keys)
+                    and isinstance(wrapped_err, (LLMRateLimitError, LLMAuthenticationError))
+                ):
+                    new_idx = self._advance_api_key(current_key_idx)
+                    if new_idx is not None:
+                        self._notify_retry(
+                            backoff_attempts,
+                            max_retries + 1,
+                            f"{reason}_failover_key_{new_idx + 1}",
+                            0.0,
+                            wrapped_err,
+                        )
+                        continue
+
                 if isinstance(exc, httpx.ReadTimeout):
                     if read_timeout_retries >= 1:
                         retryable = False
                     else:
                         read_timeout_retries += 1
-                elif reason == "provider_empty_or_transient_error" and attempt >= 1:
+                elif reason == "provider_empty_or_transient_error" and backoff_attempts >= 1:
                     retryable = False
 
                 last_wrapped_err = wrapped_err
                 if not retryable:
                     raise wrapped_err from exc
-                if attempt >= max_retries:
+                if backoff_attempts >= max_retries:
                     break
 
                 delay = compute_backoff_delay(
-                    attempt=attempt,
+                    attempt=backoff_attempts,
                     base_delay=float(getattr(self.config, "retry_base_delay", 1.5)),
                     max_delay=float(getattr(self.config, "retry_max_delay", 30.0)),
                     retry_after=retry_after,
@@ -523,7 +595,8 @@ class BaseLLMClient(ABC):
                             f"{wrapped_err} Required backoff ({delay:.1f}s) exceeds remaining time budget ({remaining:.1f}s)."
                         ) from exc
 
-                self._notify_retry(attempt, max_retries + 1, reason, delay, wrapped_err)
+                self._notify_retry(backoff_attempts, max_retries + 1, reason, delay, wrapped_err)
+                backoff_attempts += 1
                 time.sleep(delay)
 
         assert last_wrapped_err is not None
@@ -656,8 +729,9 @@ class OpenAICompatibleLLMClient(BaseLLMClient):
     ) -> LLMResponse:
         url = f"{self.config.base_url.rstrip('/')}/chat/completions"
         headers = {"Content-Type": "application/json"}
-        if self.config.api_key:
-            headers["Authorization"] = f"Bearer {self.config.api_key}"
+        api_key = self._current_api_key()
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
 
         payload: dict[str, Any] = {
             "model": self.config.model,
@@ -715,7 +789,8 @@ class GeminiLLMClient(BaseLLMClient):
         max_tokens: int = 1200,
         json_mode: bool = False,
     ) -> LLMResponse:
-        if not self.config.api_key:
+        api_key = self._current_api_key()
+        if not api_key:
             raise LLMAuthenticationError("FORGEAI_API_KEY is required when FORGEAI_PROVIDER=gemini.")
         base = self.config.base_url.rstrip("/")
         url = f"{base}/models/{self.config.model}:generateContent"
@@ -744,7 +819,7 @@ class GeminiLLMClient(BaseLLMClient):
 
         start = time.monotonic()
         with httpx.Client(timeout=self.config.timeout_seconds) as client:
-            resp = client.post(url, params={"key": self.config.api_key}, json=payload)
+            resp = client.post(url, params={"key": api_key}, json=payload)
             resp.raise_for_status()
             data = resp.json()
         elapsed_ms = (time.monotonic() - start) * 1000.0
@@ -785,11 +860,12 @@ class AnthropicLLMClient(BaseLLMClient):
         max_tokens: int = 1200,
         json_mode: bool = False,
     ) -> LLMResponse:
-        if not self.config.api_key:
+        api_key = self._current_api_key()
+        if not api_key:
             raise LLMAuthenticationError("FORGEAI_API_KEY is required when FORGEAI_PROVIDER=anthropic.")
         url = f"{self.config.base_url.rstrip('/')}/messages"
         headers = {
-            "x-api-key": self.config.api_key,
+            "x-api-key": api_key,
             "anthropic-version": "2023-06-01",
             "content-type": "application/json",
         }

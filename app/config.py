@@ -25,10 +25,29 @@ def _env(key: str, default: str = "") -> str:
         import streamlit as st
 
         if key in st.secrets:
-            return str(st.secrets[key]).strip()
+            secret_val = st.secrets[key]
+            if isinstance(secret_val, (list, tuple)):
+                return ",".join(str(x).strip() for x in secret_val if str(x).strip())
+            return str(secret_val).strip()
     except Exception:
         pass
     return default
+
+
+def parse_api_keys(*raw_values: Optional[str]) -> list[str]:
+    """Split comma/newline/semicolon-separated API keys cleanly while preserving order."""
+    seen: set[str] = set()
+    keys: list[str] = []
+    for raw in raw_values:
+        if not raw:
+            continue
+        normalized = str(raw).replace(";", ",").replace("\n", ",")
+        for part in normalized.split(","):
+            k = part.strip()
+            if k and k not in seen:
+                seen.add(k)
+                keys.append(k)
+    return keys
 
 
 def _env_int(key: str, default: int) -> int:
@@ -88,18 +107,25 @@ class ModelEndpointConfig(BaseModel):
     model: str = "qwen2.5:3b"
     base_url: str = "http://localhost:11434"
     api_key: Optional[str] = Field(default=None, repr=False)
+    api_keys: list[str] = Field(default_factory=list, repr=False)
     timeout_seconds: int = 90
     max_retries: int = 5
     retry_base_delay: float = 1.5
     retry_max_delay: float = 30.0
     min_call_interval_seconds: float = 0.0
 
+    def resolved_api_keys(self) -> list[str]:
+        """Return ordered unique API keys configured on this endpoint."""
+        return parse_api_keys(*self.api_keys, self.api_key)
+
     def redacted_dict(self) -> dict[str, object]:
+        keys = self.resolved_api_keys()
         return {
             "provider": self.provider,
             "model": self.model,
             "base_url": self.base_url,
-            "api_key_configured": bool(self.api_key),
+            "api_key_configured": bool(keys),
+            "api_keys_count": len(keys),
             "timeout_seconds": self.timeout_seconds,
             "max_retries": self.max_retries,
             "min_call_interval_seconds": self.min_call_interval_seconds,
@@ -140,7 +166,12 @@ class ForgeSettings(BaseModel):
         primary_base = _env("FORGEAI_BASE_URL", default_base_url) or default_base_url
         default_model = _default_model_for(provider, primary_base)
         primary_model = _env("FORGEAI_MODEL", default_model) or default_model
-        primary_key = _env("FORGEAI_API_KEY", "") or None
+        primary_keys = parse_api_keys(
+            _env("FORGEAI_API_KEY", ""),
+            _env("FORGEAI_API_KEYS", ""),
+            _env("FORGEAI_API_KEY_2", ""),
+        )
+        primary_key = primary_keys[0] if primary_keys else None
         timeout_sec = _env_int("FORGEAI_REQUEST_TIMEOUT", 90)
         max_retries = max(0, _env_int("FORGEAI_MAX_RETRIES", 5))
         retry_base_delay = max(0.0, _env_float("FORGEAI_RETRY_BASE_DELAY", 1.5))
@@ -152,6 +183,7 @@ class ForgeSettings(BaseModel):
             model=primary_model,
             base_url=primary_base,
             api_key=primary_key,
+            api_keys=primary_keys,
             timeout_seconds=timeout_sec,
             max_retries=max_retries,
             retry_base_delay=retry_base_delay,
@@ -168,11 +200,16 @@ class ForgeSettings(BaseModel):
             if judge_provider == provider
             else _default_base_url_for(judge_provider)
         )
+        judge_keys = parse_api_keys(
+            _env("FORGEAI_JUDGE_API_KEY", ""),
+            _env("FORGEAI_JUDGE_API_KEYS", ""),
+        ) or list(primary_keys)
         judge = ModelEndpointConfig(
             provider=judge_provider,
             model=_env("FORGEAI_JUDGE_MODEL", "") or primary_model,
             base_url=_env("FORGEAI_JUDGE_BASE_URL", "") or default_judge_base,
-            api_key=_env("FORGEAI_JUDGE_API_KEY", "") or primary_key,
+            api_key=judge_keys[0] if judge_keys else None,
+            api_keys=judge_keys,
             timeout_seconds=timeout_sec,
             max_retries=max_retries,
             retry_base_delay=retry_base_delay,
@@ -252,9 +289,12 @@ class ForgeSettings(BaseModel):
             }:
                 updated.judge_llm.model = new_default_model
 
-        if api_key and api_key.strip():
-            updated.primary_llm.api_key = api_key.strip()
-            updated.judge_llm.api_key = api_key.strip()
+        parsed_override_keys = parse_api_keys(api_key)
+        if parsed_override_keys:
+            updated.primary_llm.api_key = parsed_override_keys[0]
+            updated.primary_llm.api_keys = list(parsed_override_keys)
+            updated.judge_llm.api_key = parsed_override_keys[0]
+            updated.judge_llm.api_keys = list(parsed_override_keys)
         return updated
 
 
